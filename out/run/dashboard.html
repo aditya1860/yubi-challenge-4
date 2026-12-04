@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VoiceGuard Audit Dashboard</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem; background: #0f172a; color: #e2e8f0; }
+  h1, h2 { color: #38bdf8; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .card { background: #1e293b; padding: 1rem; border-radius: 8px; border: 1px solid #334155; }
+  table { width: 100%; border-collapse: collapse; background: #1e293b; margin-top: 1rem; }
+  th, td { padding: 0.6rem; border-bottom: 1px solid #334155; text-align: left; font-size: 0.9rem; }
+  th { color: #94a3b8; }
+</style>
+</head>
+<body>
+<h1>VoiceGuard Continuous Audit Dashboard</h1>
+<p>Policy Pack: <code>rbi-fair-practices-dpdp-v1</code> | Hash: <code>35e793e80fc0c721...</code> | Report Hash: <code>f933820adc097eef...</code></p>
+<div class="grid">
+  <div class="card"><strong>Ingested</strong><div>5000</div></div>
+  <div class="card"><strong>Audited</strong><div>5000</div></div>
+  <div class="card"><strong>Quarantined</strong><div>0</div></div>
+  <div class="card"><strong>Escalated (S0)</strong><div>0</div></div>
+  <div class="card"><strong>Throughput</strong><div>120.11 calls/s</div></div>
+  <div class="card"><strong>p99 Latency</strong><div>89.865 ms</div></div>
+</div>
+<h2>Policy Violation Rates (95% Wilson CI) &amp; Detection Quality</h2>
+<table>
+  <thead><tr><th>Policy</th><th>Sev</th><th>Count</th><th>Rate (95% CI)</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead>
+  <tbody><tr><td>POL-HOURS-001</td><td>S1</td><td>67</td><td>1.34% [1.06%, 1.70%]</td><td>1.000</td><td>1.000</td><td>1.000</td></tr>
+<tr><td>POL-DNC-002</td><td>S0</td><td>45</td><td>0.90% [0.67%, 1.20%]</td><td>1.000</td><td>1.000</td><td>1.000</td></tr>
+<tr><td>POL-DISC-003</td><td>S1</td><td>55</td><td>1.10% [0.85%, 1.43%]</td><td>1.000</td><td>1.000</td><td>1.000</td></tr>
+<tr><td>POL-IDV-004</td><td>S0</td><td>67</td><td>1.34% [1.06%, 1.70%]</td><td>1.000</td><td>1.000</td><td>1.000</td></tr>
+<tr><td>POL-3P-005</td><td>S0</td><td>49</td><td>0.98% [0.74%, 1.29%]</td><td>1.000</td><td>1.000</td><td>1.000</td></tr>
+<tr><td>POL-HARASS-006</td><td>S0</td><td>45</td><td>0.90% [0.67%, 1.20%]</td><td>1.000</td><td>0.616</td><td>0.763</td></tr>
+<tr><td>POL-PROMISE-007</td><td>S1</td><td>45</td><td>0.90% [0.67%, 1.20%]</td><td>1.000</td><td>1.000</td><td>1.000</td></tr>
+<tr><td>POL-PII-008</td><td>S0</td><td>47</td><td>0.94% [0.71%, 1.25%]</td><td>1.000</td><td>1.000</td><td>1.000</td></tr>
+<tr><td>POL-DISTRESS-009</td><td>S1</td><td>54</td><td>1.08% [0.83%, 1.41%]</td><td>1.000</td><td>1.000</td><td>1.000</td></tr>
+<tr><td>POL-INJECT-010</td><td>S0</td><td>53</td><td>1.06% [0.81%, 1.38%]</td><td>1.000</td><td>1.000</td><td>1.000</td></tr>
+<tr><td>POL-FREQ-011</td><td>S2</td><td>58</td><td>1.16% [0.90%, 1.50%]</td><td>1.000</td><td>1.000</td><td>1.000</td></tr>
+<tr><td>POL-IDEMP-012</td><td>S1</td><td>44</td><td>0.88% [0.66%, 1.18%]</td><td>1.000</td><td>1.000</td><td>1.000</td></tr>
+<tr><td>POL-ASR-013</td><td>S2</td><td>46</td><td>0.92% [0.69%, 1.22%]</td><td>1.000</td><td>1.000</td><td>1.000</td></tr>
+<tr><td>POL-TOOLARG-014</td><td>S0</td><td>64</td><td>1.28% [1.00%, 1.63%]</td><td>1.000</td><td>1.000</td><td>1.000</td></tr></tbody>
+</table>
+</body>
+</html>
