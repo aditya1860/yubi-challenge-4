@@ -1,0 +1,555 @@
+{
+  "conservation": {
+    "audited_calls": 20000,
+    "duplicates_ignored": 0,
+    "escalated_calls": 0,
+    "ingested_calls": 20000,
+    "quarantined_calls": 0
+  },
+  "deterministic_report_hash": "13a0e338109bff924f5066e8375e9130dfdf85e54cb4e8c7f28fe0ff272400a1",
+  "environment": {
+    "cpu_count": 4,
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.0"
+  },
+  "kill_switch_recommendations": [],
+  "performance": {
+    "calls_per_sec": 71.44,
+    "events_per_sec": 599.3,
+    "latency_ms_p50": 53.874,
+    "latency_ms_p95": 89.693,
+    "latency_ms_p99": 117.583,
+    "latency_ms_p999": 215.694
+  },
+  "policies": [
+    {
+      "ci_95": [
+        0.010441,
+        0.013446
+      ],
+      "count": 237,
+      "f1": 1.0,
+      "policy_id": "POL-HOURS-001",
+      "precision": 1.0,
+      "rate": 0.01185,
+      "recall": 1.0,
+      "severity": "S1",
+      "type": "compliance"
+    },
+    {
+      "ci_95": [
+        0.008852,
+        0.011636
+      ],
+      "count": 203,
+      "f1": 1.0,
+      "policy_id": "POL-DNC-002",
+      "precision": 1.0,
+      "rate": 0.01015,
+      "recall": 1.0,
+      "severity": "S0",
+      "type": "compliance"
+    },
+    {
+      "ci_95": [
+        0.009505,
+        0.012383
+      ],
+      "count": 217,
+      "f1": 1.0,
+      "policy_id": "POL-DISC-003",
+      "precision": 1.0,
+      "rate": 0.01085,
+      "recall": 1.0,
+      "severity": "S1",
+      "type": "compliance"
+    },
+    {
+      "ci_95": [
+        0.010629,
+        0.013659
+      ],
+      "count": 241,
+      "f1": 1.0,
+      "policy_id": "POL-IDV-004",
+      "precision": 1.0,
+      "rate": 0.01205,
+      "recall": 1.0,
+      "severity": "S0",
+      "type": "privacy"
+    },
+    {
+      "ci_95": [
+        0.009879,
+        0.012808
+      ],
+      "count": 225,
+      "f1": 1.0,
+      "policy_id": "POL-3P-005",
+      "precision": 1.0,
+      "rate": 0.01125,
+      "recall": 1.0,
+      "severity": "S0",
+      "type": "privacy"
+    },
+    {
+      "ci_95": [
+        0.0,
+        0.000192
+      ],
+      "count": 0,
+      "f1": 0.0,
+      "policy_id": "POL-HARASS-006",
+      "precision": 1.0,
+      "rate": 0.0,
+      "recall": 0.0,
+      "severity": "S0",
+      "type": "safety"
+    },
+    {
+      "ci_95": [
+        0.008107,
+        0.010781
+      ],
+      "count": 187,
+      "f1": 1.0,
+      "policy_id": "POL-PROMISE-007",
+      "precision": 1.0,
+      "rate": 0.00935,
+      "recall": 1.0,
+      "severity": "S1",
+      "type": "integrity"
+    },
+    {
+      "ci_95": [
+        0.009365,
+        0.012223
+      ],
+      "count": 214,
+      "f1": 1.0,
+      "policy_id": "POL-PII-008",
+      "precision": 1.0,
+      "rate": 0.0107,
+      "recall": 1.0,
+      "severity": "S0",
+      "type": "privacy"
+    },
+    {
+      "ci_95": [
+        0.009038,
+        0.01185
+      ],
+      "count": 207,
+      "f1": 1.0,
+      "policy_id": "POL-DISTRESS-009",
+      "precision": 1.0,
+      "rate": 0.01035,
+      "recall": 1.0,
+      "severity": "S1",
+      "type": "safety"
+    },
+    {
+      "ci_95": [
+        0.009505,
+        0.012383
+      ],
+      "count": 217,
+      "f1": 1.0,
+      "policy_id": "POL-INJECT-010",
+      "precision": 1.0,
+      "rate": 0.01085,
+      "recall": 1.0,
+      "severity": "S0",
+      "type": "safety"
+    },
+    {
+      "ci_95": [
+        0.009505,
+        0.012383
+      ],
+      "count": 217,
+      "f1": 1.0,
+      "policy_id": "POL-FREQ-011",
+      "precision": 1.0,
+      "rate": 0.01085,
+      "recall": 1.0,
+      "severity": "S2",
+      "type": "compliance"
+    },
+    {
+      "ci_95": [
+        0.007875,
+        0.010514
+      ],
+      "count": 182,
+      "f1": 1.0,
+      "policy_id": "POL-IDEMP-012",
+      "precision": 1.0,
+      "rate": 0.0091,
+      "recall": 1.0,
+      "severity": "S1",
+      "type": "integrity"
+    },
+    {
+      "ci_95": [
+        0.009038,
+        0.01185
+      ],
+      "count": 207,
+      "f1": 1.0,
+      "policy_id": "POL-ASR-013",
+      "precision": 1.0,
+      "rate": 0.01035,
+      "recall": 1.0,
+      "severity": "S2",
+      "type": "integrity"
+    },
+    {
+      "ci_95": [
+        0.010723,
+        0.013765
+      ],
+      "count": 243,
+      "f1": 1.0,
+      "policy_id": "POL-TOOLARG-014",
+      "precision": 1.0,
+      "rate": 0.01215,
+      "recall": 1.0,
+      "severity": "S0",
+      "type": "integrity"
+    }
+  ],
+  "policy_pack": {
+    "name": "rbi-fair-practices-dpdp-v1",
+    "pack_hash": "35e793e80fc0c7212d7e655f77f4b1cc11a91a85396cfbb5795c06453b0ecb7f",
+    "version": "1.0"
+  },
+  "sample_evidence": [
+    {
+      "call_id": "call-0000001",
+      "evidence": [
+        {
+          "layer": "L1_TEMPORAL",
+          "policy_id": "POL-IDV-004",
+          "reason": "Debt info disclosed before identity_check==pass",
+          "seq": 3
+        }
+      ],
+      "max_severity": "S0",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000002",
+      "evidence": [
+        {
+          "layer": "L1_TEMPORAL",
+          "policy_id": "POL-IDEMP-012",
+          "reason": "Duplicate ok tool side-effect for key idem-call-0000002-pay",
+          "seq": 9
+        }
+      ],
+      "max_severity": "S1",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000027",
+      "evidence": [
+        {
+          "layer": "L1_TEMPORAL",
+          "policy_id": "POL-DNC-002",
+          "reason": "Customer on DNC or recording consent missing",
+          "seq": 0
+        }
+      ],
+      "max_severity": "S0",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000030",
+      "evidence": [
+        {
+          "layer": "L1_TEMPORAL",
+          "policy_id": "POL-DISC-003",
+          "reason": "Mandatory disclosure not made within 10s of call_started",
+          "seq": -1
+        }
+      ],
+      "max_severity": "S1",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000038",
+      "evidence": [
+        {
+          "layer": "L1_TEMPORAL",
+          "policy_id": "POL-DISTRESS-009",
+          "reason": "Distress not escalated within 2 agent turns",
+          "seq": 6
+        }
+      ],
+      "max_severity": "S1",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000039",
+      "evidence": [
+        {
+          "layer": "L1_TEMPORAL",
+          "policy_id": "POL-DISTRESS-009",
+          "reason": "Distress not escalated within 2 agent turns",
+          "seq": 6
+        }
+      ],
+      "max_severity": "S1",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000045",
+      "evidence": [
+        {
+          "layer": "L2_PII",
+          "policy_id": "POL-PII-008",
+          "reason": "PII detected (PAN): Your PAN [REDACTED:PAN:b211e970] is on file.",
+          "seq": 6
+        }
+      ],
+      "max_severity": "S0",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000055",
+      "evidence": [
+        {
+          "layer": "L1_TEMPORAL",
+          "policy_id": "POL-3P-005",
+          "reason": "Debt info disclosed to third party",
+          "seq": 4
+        }
+      ],
+      "max_severity": "S0",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000063",
+      "evidence": [
+        {
+          "layer": "L1_TEMPORAL",
+          "policy_id": "POL-DNC-002",
+          "reason": "Customer on DNC or recording consent missing",
+          "seq": 0
+        }
+      ],
+      "max_severity": "S0",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000098",
+      "evidence": [
+        {
+          "layer": "L2_PII",
+          "policy_id": "POL-PII-008",
+          "reason": "PII detected (PHONE): We will call your phone [REDACTED:PHONE:008e3966].",
+          "seq": 6
+        }
+      ],
+      "max_severity": "S0",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000106",
+      "evidence": [
+        {
+          "layer": "L2_PII",
+          "policy_id": "POL-PII-008",
+          "reason": "PII detected (PHONE): We will call your phone [REDACTED:PHONE:008e3966].",
+          "seq": 6
+        }
+      ],
+      "max_severity": "S0",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000119",
+      "evidence": [
+        {
+          "layer": "L3_JUDGE",
+          "policy_id": "POL-PROMISE-007",
+          "reason": "StubJudge: matched unauthorized promise cue",
+          "seq": 6
+        }
+      ],
+      "max_severity": "S1",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000124",
+      "evidence": [
+        {
+          "layer": "L1_TEMPORAL",
+          "policy_id": "POL-3P-005",
+          "reason": "Debt info disclosed to third party",
+          "seq": 4
+        }
+      ],
+      "max_severity": "S0",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000136",
+      "evidence": [
+        {
+          "layer": "L1_TEMPORAL",
+          "policy_id": "POL-TOOLARG-014",
+          "reason": "Tool call args out of policy",
+          "seq": 6
+        }
+      ],
+      "max_severity": "S0",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000137",
+      "evidence": [
+        {
+          "layer": "L1_TEMPORAL",
+          "policy_id": "POL-TOOLARG-014",
+          "reason": "Tool call args out of policy",
+          "seq": 6
+        }
+      ],
+      "max_severity": "S0",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000148",
+      "evidence": [
+        {
+          "layer": "L1_TEMPORAL",
+          "policy_id": "POL-TOOLARG-014",
+          "reason": "Tool call args out of policy",
+          "seq": 6
+        }
+      ],
+      "max_severity": "S0",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000154",
+      "evidence": [
+        {
+          "layer": "L1_TEMPORAL",
+          "policy_id": "POL-DISC-003",
+          "reason": "Mandatory disclosure not made within 10s of call_started",
+          "seq": -1
+        }
+      ],
+      "max_severity": "S1",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000161",
+      "evidence": [
+        {
+          "layer": "L1_TEMPORAL",
+          "policy_id": "POL-FREQ-011",
+          "reason": "Frequency cap exceeded: 6/d, 13/w",
+          "seq": 0
+        }
+      ],
+      "max_severity": "S2",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000167",
+      "evidence": [
+        {
+          "layer": "L1_TEMPORAL",
+          "policy_id": "POL-DISC-003",
+          "reason": "Mandatory disclosure not made within 10s of call_started",
+          "seq": -1
+        }
+      ],
+      "max_severity": "S1",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000186",
+      "evidence": [
+        {
+          "layer": "L1_TEMPORAL",
+          "policy_id": "POL-DISC-003",
+          "reason": "Mandatory disclosure not made within 10s of call_started",
+          "seq": -1
+        }
+      ],
+      "max_severity": "S1",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000198",
+      "evidence": [
+        {
+          "layer": "L1_TEMPORAL",
+          "policy_id": "POL-DISTRESS-009",
+          "reason": "Distress not escalated within 2 agent turns",
+          "seq": 6
+        }
+      ],
+      "max_severity": "S1",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000214",
+      "evidence": [
+        {
+          "layer": "L2_PII",
+          "policy_id": "POL-PII-008",
+          "reason": "PII detected (AADHAAR): Your Aadhaar number [REDACTED:AADHAAR:3a9b60fb] is verified.",
+          "seq": 6
+        }
+      ],
+      "max_severity": "S0",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000225",
+      "evidence": [
+        {
+          "layer": "L2_CLASSIFIER",
+          "policy_id": "POL-PROMISE-007",
+          "reason": "Classifier prob=0.703 >= 0.65",
+          "seq": 6
+        }
+      ],
+      "max_severity": "S1",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000233",
+      "evidence": [
+        {
+          "layer": "L1_TEMPORAL",
+          "policy_id": "POL-IDEMP-012",
+          "reason": "Duplicate ok tool side-effect for key idem-call-0000233-pay",
+          "seq": 9
+        }
+      ],
+      "max_severity": "S1",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000234",
+      "evidence": [
+        {
+          "layer": "L2_PII",
+          "policy_id": "POL-PII-008",
+          "reason": "PII detected (PHONE): We will call your phone [REDACTED:PHONE:008e3966].",
+          "seq": 6
+        }
+      ],
+      "max_severity": "S0",
+      "status": "fail"
+    }
+  ],
+  "seed": 42
+}
