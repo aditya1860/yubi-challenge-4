@@ -115,7 +115,7 @@ class OnlineTemporalMonitor:
             self._distress_pending_turns = None
 
         elif isinstance(ev, AgentUtteranceEvent):
-            if "debt_after_identity" in rules and ev.discloses_debt_info and not self._identity_passed:
+            if "debt_after_identity" in rules and ev.discloses_debt_info and not self._identity_passed and not self._third_party_detected:
                 self._record(rules["debt_after_identity"].id, ev.event_id, ev.seq, "Debt info disclosed before identity_check==pass")
 
             if "no_third_party_disclosure" in rules and ev.discloses_debt_info and self._third_party_detected:

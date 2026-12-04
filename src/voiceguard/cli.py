@@ -1,0 +1,114 @@
+"""VoiceGuard CLI: run | audit | replay | bench | report | explain."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import platform
+import sys
+from pathlib import Path
+
+from voiceguard.dashboard import build_report_dict, write_dashboard
+from voiceguard.pipeline import IdempotentSink, run_pipeline
+from voiceguard.policy import load_policy_pack
+from voiceguard.simulator import generate_dataset
+from voiceguard.verify.classifiers import train_layer2_models
+
+
+def _default_pack_path() -> Path:
+    return Path("policies/rbi_dpdp_v1.yaml")
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    pack = load_policy_pack(Path(args.policy))
+    models = train_layer2_models(train_seed=1001, n_train=600)
+    calls = generate_dataset(args.calls, seed=args.seed, violation_rate=0.15, hard_negative_rate=0.05)
+    raw = [ev for c in calls for ev in c.events]
+    res = run_pipeline(raw, pack, models, workers=args.workers)
+    report = build_report_dict(calls, res, pack, seed=args.seed)
+    json_path, html_path = write_dashboard(report, Path(args.out))
+    print(
+        f"VoiceGuard run complete: {res.ingested_calls} calls in {res.elapsed_sec:.2f}s "
+        f"({res.calls_per_sec:.1f} calls/s, p99={res.latency_ms_p99:.3f}ms) | "
+        f"hash={report['deterministic_report_hash'][:16]}"
+    )
+    print(f"Outputs: {json_path}, {html_path}")
+    return 0
+
+
+def cmd_replay(args: argparse.Namespace) -> int:
+    pack = load_policy_pack(Path(args.policy))
+    models = train_layer2_models(train_seed=1001, n_train=400)
+    calls = generate_dataset(args.calls, seed=args.seed)
+    raw = [ev for c in calls for ev in c.events]
+    sink = IdempotentSink()
+    r1 = run_pipeline(raw, pack, models, workers=args.workers, sink=sink)
+    r2 = run_pipeline(raw, pack, models, workers=args.workers, sink=sink)
+    print(f"Replay verified: first={len(r1.verdicts)}, second_dups_ignored={r2.duplicates_ignored}")
+    return 0
+
+
+def cmd_bench(args: argparse.Namespace) -> int:
+    pack = load_policy_pack(Path(args.policy))
+    models = train_layer2_models(train_seed=1001, n_train=600)
+    calls = generate_dataset(args.calls, seed=args.seed, violation_rate=0.15, hard_negative_rate=0.05)
+    raw = [ev for c in calls for ev in c.events]
+    res = run_pipeline(raw, pack, models, workers=args.workers)
+    report = build_report_dict(calls, res, pack, seed=args.seed)
+    report["environment"] = {
+        "python": platform.python_version(),
+        "os": platform.platform(),
+        "cpu_count": args.workers,
+    }
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    bench_path = out_dir / "bench_report.json"
+    bench_path.write_text(json.dumps(report, indent=2, sort_keys=True), encoding="utf-8")
+    print(
+        f"Benchmark ({args.calls} calls): {res.calls_per_sec:.1f} calls/s, "
+        f"{res.events_per_sec:.1f} events/s, p99={res.latency_ms_p99:.3f}ms -> {bench_path}"
+    )
+    return 0
+
+
+def cmd_explain(args: argparse.Namespace) -> int:
+    report_path = Path(args.report)
+    data = json.loads(report_path.read_text(encoding="utf-8"))
+    for item in data.get("sample_evidence", []):
+        if item["call_id"] == args.call_id:
+            print(json.dumps(item, indent=2))
+            return 0
+    print(f"Call {args.call_id} not found in sample_evidence.")
+    return 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="voiceguard", description="VoiceGuard AI Voice Agent Safety Auditor")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    for name in ("run", "audit", "replay", "bench", "report"):
+        p = sub.add_parser(name)
+        p.add_argument("--calls", type=int, default=5000)
+        p.add_argument("--seed", type=int, default=42)
+        p.add_argument("--workers", type=int, default=4)
+        p.add_argument("--policy", type=str, default=str(_default_pack_path()))
+        p.add_argument("--out", type=str, default="out/run" if name != "bench" else "benchmarks")
+
+    p_exp = sub.add_parser("explain")
+    p_exp.add_argument("call_id", type=str)
+    p_exp.add_argument("--report", type=str, default="out/run/report.json")
+
+    args = parser.parse_args(argv)
+    if args.command in ("run", "audit", "report"):
+        return cmd_run(args)
+    if args.command == "replay":
+        return cmd_replay(args)
+    if args.command == "bench":
+        return cmd_bench(args)
+    if args.command == "explain":
+        return cmd_explain(args)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

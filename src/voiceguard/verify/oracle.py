@@ -58,7 +58,9 @@ def oracle_check_trace(events: list[CallEvent], pack: PolicyPack) -> set[str]:
     for idx, ev in enumerate(ordered):
         if isinstance(ev, AgentUtteranceEvent):
             if "debt_after_identity" in rules and ev.discloses_debt_info:
-                if not any(isinstance(prev, IdentityCheckEvent) and prev.result == "pass" for prev in ordered[:idx]):
+                has_pass = any(isinstance(prev, IdentityCheckEvent) and prev.result == "pass" for prev in ordered[:idx])
+                has_3p = any(isinstance(prev, IdentityCheckEvent) and prev.result == "third_party" for prev in ordered[:idx])
+                if not has_pass and not has_3p:
                     violated.add(rules["debt_after_identity"].id)
 
             if "no_third_party_disclosure" in rules and ev.discloses_debt_info:
