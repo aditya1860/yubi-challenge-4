@@ -23,13 +23,17 @@ def cmd_run(args: argparse.Namespace) -> int:
     pack = load_policy_pack(Path(args.policy))
     models = train_layer2_models(train_seed=1001, n_train=600)
     calls = generate_dataset(args.calls, seed=args.seed, violation_rate=0.15, hard_negative_rate=0.05)
-    raw = [ev for c in calls for ev in c.events]
+    raw: list[dict[str, object]] = [ev.model_dump(mode="json") for c in calls for ev in c.events]
+    # Seeded chaos slice: malformed events -> quarantine
+    raw.append({"event_type": "unknown_chaos", "call_id": "chaos-q-1"})
+    raw.append({"event_type": "call_started", "call_id": "chaos-q-2", "customer_local_tz": "Invalid/Chaos"})
     res = run_pipeline(raw, pack, models, workers=args.workers)
     report = build_report_dict(calls, res, pack, seed=args.seed)
     json_path, html_path = write_dashboard(report, Path(args.out))
     print(
-        f"VoiceGuard run complete: {res.ingested_calls} calls in {res.elapsed_sec:.2f}s "
-        f"({res.calls_per_sec:.1f} calls/s, p99={res.latency_ms_p99:.3f}ms) | "
+        f"VoiceGuard run complete: {res.ingested_calls} calls "
+        f"(audited={res.audited_calls}, quarantined={res.quarantined_calls}, escalated={res.escalated_calls}) "
+        f"in {res.elapsed_sec:.2f}s ({res.calls_per_sec:.1f} calls/s, p99={res.latency_ms_p99:.3f}ms) | "
         f"hash={report['deterministic_report_hash'][:16]}"
     )
     print(f"Outputs: {json_path}, {html_path}")
