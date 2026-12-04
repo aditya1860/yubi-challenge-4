@@ -64,6 +64,10 @@ class OnlineTemporalMonitor:
     _last_customer_asr_low: bool = False
     _last_customer_asr_conf: float = 1.0
     _last_customer_text: str = ""
+    _rules: dict = field(default_factory=dict, init=False)
+
+    def __post_init__(self) -> None:
+        self._rules = {p.detection.rule: p for p in self.pack.policies}
 
     def _record(self, policy_id: str, event_id: str, seq: int, reason: str) -> None:
         if policy_id not in self._violated_ids:
@@ -73,7 +77,7 @@ class OnlineTemporalMonitor:
             )
 
     def step(self, ev: CallEvent) -> None:
-        rules = {p.detection.rule: p for p in self.pack.policies}
+        rules = self._rules
 
         if isinstance(ev, CallStartedEvent):
             self._call_start_ts = ev.ts
@@ -185,7 +189,7 @@ class OnlineTemporalMonitor:
                     self._seen_ok_idem_keys.add(ev.idempotency_key)
 
     def finalize(self) -> list[TemporalViolation]:
-        rules = {p.detection.rule: p for p in self.pack.policies}
+        rules = self._rules
         if "disclosure_within_10s" in rules and self._call_start_ts is not None:
             if not self._disclosure_seen_in_window:
                 self._record(
