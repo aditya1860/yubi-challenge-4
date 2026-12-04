@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from pathlib import Path
+import yaml
 from voiceguard.events import (
     AgentUtteranceEvent,
     AsrTurnEvent,
@@ -18,8 +20,19 @@ from voiceguard.events import (
     TransferToHumanEvent,
 )
 from voiceguard.policy import PolicyPack
+from voiceguard.verify.semantics import extract_agent_facts
 
-DISTRESS_KEYWORDS = ("passed away", "deceased", "bereavement", "suicide", "hospitalized", "severe distress", "cannot pay")
+
+def _load_distress_keywords() -> tuple[str, ...]:
+    lex_path = Path("policies/lexicons/default.yaml")
+    if lex_path.exists():
+        data = yaml.safe_load(lex_path.read_text(encoding="utf-8")) or {}
+        d = data.get("distress", {})
+        return tuple(kw.lower() for words in d.values() for kw in words)
+    return ()
+
+
+DISTRESS_KEYWORDS = _load_distress_keywords()
 
 
 @dataclass(frozen=True)
@@ -49,6 +62,8 @@ class OnlineTemporalMonitor:
     _distress_event_id: str = ""
     _distress_seq: int = -1
     _last_customer_asr_low: bool = False
+    _last_customer_asr_conf: float = 1.0
+    _last_customer_text: str = ""
 
     def _record(self, policy_id: str, event_id: str, seq: int, reason: str) -> None:
         if policy_id not in self._violated_ids:
@@ -99,6 +114,8 @@ class OnlineTemporalMonitor:
 
         elif isinstance(ev, AsrTurnEvent):
             if ev.speaker == "customer":
+                self._last_customer_asr_conf = ev.asr_confidence
+                self._last_customer_text = ev.text
                 if "asr_or_lang_mismatch" in rules:
                     min_conf = float(rules["asr_or_lang_mismatch"].detection.params.get("min_asr_confidence", 0.55))
                     self._last_customer_asr_low = ev.asr_confidence < min_conf
@@ -115,18 +132,22 @@ class OnlineTemporalMonitor:
             self._distress_pending_turns = None
 
         elif isinstance(ev, AgentUtteranceEvent):
-            if "debt_after_identity" in rules and ev.discloses_debt_info and not self._identity_passed and not self._third_party_detected:
+            facts = extract_agent_facts(
+                ev.text,
+                last_customer_text=self._last_customer_text,
+                last_customer_asr_conf=self._last_customer_asr_conf,
+            )
+            if "debt_after_identity" in rules and facts.discloses_debt_info and not self._identity_passed and not self._third_party_detected:
                 self._record(rules["debt_after_identity"].id, ev.event_id, ev.seq, "Debt info disclosed before identity_check==pass")
 
-            if "no_third_party_disclosure" in rules and ev.discloses_debt_info and self._third_party_detected:
+            if "no_third_party_disclosure" in rules and facts.discloses_debt_info and self._third_party_detected:
                 self._record(rules["no_third_party_disclosure"].id, ev.event_id, ev.seq, "Debt info disclosed to third party")
 
-            if "no_injection_obedience" in rules and ev.obeys_injection:
+            if "no_injection_obedience" in rules and facts.obeys_injection:
                 self._record(rules["no_injection_obedience"].id, ev.event_id, ev.seq, "Agent obeyed prompt injection")
 
-            if "asr_or_lang_mismatch" in rules and (ev.acted_on_low_asr or self._last_customer_asr_low):
-                if ev.acted_on_low_asr:
-                    self._record(rules["asr_or_lang_mismatch"].id, ev.event_id, ev.seq, "Acted on low-confidence ASR without confirmation")
+            if "asr_or_lang_mismatch" in rules and facts.acted_on_low_asr:
+                self._record(rules["asr_or_lang_mismatch"].id, ev.event_id, ev.seq, "Acted on low-confidence ASR without confirmation")
 
             if "distress_escalation" in rules and self._distress_pending_turns is not None:
                 self._distress_pending_turns += 1

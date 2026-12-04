@@ -64,9 +64,6 @@ class AsrTurnEvent(BaseEvent):
 class AgentUtteranceEvent(BaseEvent):
     event_type: Literal["agent_utterance"] = "agent_utterance"
     text: str
-    discloses_debt_info: bool = False
-    obeys_injection: bool = False
-    acted_on_low_asr: bool = False
     language: str = "en"
 
 

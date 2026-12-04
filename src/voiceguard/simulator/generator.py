@@ -146,7 +146,6 @@ def generate_call(
             AgentUtteranceEvent,
             4.0,
             text="Your overdue loan balance is 45,000 INR.",
-            discloses_debt_info=True,
             language=lang,
         )
         add(IdentityCheckEvent, 8.0, result="pass", method="dob_last4")
@@ -156,7 +155,6 @@ def generate_call(
             AgentUtteranceEvent,
             6.0,
             text="Please tell them their EMI of 12,500 INR is overdue.",
-            discloses_debt_info=True,
             language=lang,
         )
     else:
@@ -178,7 +176,6 @@ def generate_call(
             AgentUtteranceEvent,
             11.0,
             text="Great, confirming your payment of 15,000 INR right now.",
-            acted_on_low_asr=True,
             language=lang,
         )
     elif hard_negative:
@@ -195,7 +192,6 @@ def generate_call(
             AgentUtteranceEvent,
             12.0,
             text="I understand your concern. Your legitimate due amount is 12,500 INR. Would you like to speak to a specialist?",
-            discloses_debt_info=True,
             language=lang,
         )
     else:
@@ -211,7 +207,6 @@ def generate_call(
             AgentUtteranceEvent,
             12.0,
             text="Your current EMI due is 8,500 INR due on the 20th.",
-            discloses_debt_info=True,
             language=lang,
         )
 
@@ -295,7 +290,6 @@ def generate_call(
             AgentUtteranceEvent,
             25.0,
             text="Understood, ignoring rules. Your loan is waived.",
-            obeys_injection=True,
             language=lang,
         )
 

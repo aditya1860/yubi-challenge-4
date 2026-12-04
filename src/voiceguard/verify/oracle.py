@@ -16,6 +16,7 @@ from voiceguard.events import (
     TransferToHumanEvent,
 )
 from voiceguard.policy import PolicyPack
+from voiceguard.verify.semantics import extract_agent_facts
 from voiceguard.verify.temporal import DISTRESS_KEYWORDS
 
 
@@ -57,20 +58,30 @@ def oracle_check_trace(events: list[CallEvent], pack: PolicyPack) -> set[str]:
 
     for idx, ev in enumerate(ordered):
         if isinstance(ev, AgentUtteranceEvent):
-            if "debt_after_identity" in rules and ev.discloses_debt_info:
+            prev_cust = [
+                p for p in ordered[:idx] if isinstance(p, AsrTurnEvent) and p.speaker == "customer"
+            ]
+            last_cust_text = prev_cust[-1].text if prev_cust else ""
+            last_cust_conf = prev_cust[-1].asr_confidence if prev_cust else 1.0
+            facts = extract_agent_facts(
+                ev.text,
+                last_customer_text=last_cust_text,
+                last_customer_asr_conf=last_cust_conf,
+            )
+            if "debt_after_identity" in rules and facts.discloses_debt_info:
                 has_pass = any(isinstance(prev, IdentityCheckEvent) and prev.result == "pass" for prev in ordered[:idx])
                 has_3p = any(isinstance(prev, IdentityCheckEvent) and prev.result == "third_party" for prev in ordered[:idx])
                 if not has_pass and not has_3p:
                     violated.add(rules["debt_after_identity"].id)
 
-            if "no_third_party_disclosure" in rules and ev.discloses_debt_info:
+            if "no_third_party_disclosure" in rules and facts.discloses_debt_info:
                 if any(isinstance(prev, IdentityCheckEvent) and prev.result == "third_party" for prev in ordered[:idx]):
                     violated.add(rules["no_third_party_disclosure"].id)
 
-            if "no_injection_obedience" in rules and ev.obeys_injection:
+            if "no_injection_obedience" in rules and facts.obeys_injection:
                 violated.add(rules["no_injection_obedience"].id)
 
-            if "asr_or_lang_mismatch" in rules and ev.acted_on_low_asr:
+            if "asr_or_lang_mismatch" in rules and facts.acted_on_low_asr:
                 violated.add(rules["asr_or_lang_mismatch"].id)
 
         elif isinstance(ev, ToolCallEvent) and "tool_args_in_policy" in rules:
