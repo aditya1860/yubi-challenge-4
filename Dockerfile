@@ -6,8 +6,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-COPY pyproject.toml requirements.lock ./
-RUN pip install --no-cache-dir --require-hashes -r requirements.lock
+COPY pyproject.toml requirements.lock requirements-dev.lock ./
+RUN pip install --no-cache-dir --require-hashes -r requirements.lock -r requirements-dev.lock
 
 COPY policies/ ./policies/
 COPY src/ ./src/
