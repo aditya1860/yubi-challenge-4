@@ -16,7 +16,7 @@ from voiceguard.verify.classifiers import train_layer2_models
 
 
 def _default_pack_path() -> Path:
-    return Path("policies/rbi_dpdp_v1.yaml")
+    return Path(__file__).resolve().parents[2] / "policies" / "rbi_dpdp_v1.yaml"
 
 
 def cmd_run(args: argparse.Namespace) -> int:

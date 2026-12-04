@@ -23,16 +23,26 @@ from voiceguard.policy import PolicyPack
 from voiceguard.verify.semantics import extract_agent_facts
 
 
-def _load_distress_keywords() -> tuple[str, ...]:
-    lex_path = Path("policies/lexicons/default.yaml")
-    if lex_path.exists():
-        data = yaml.safe_load(lex_path.read_text(encoding="utf-8")) or {}
-        d = data.get("distress", {})
-        return tuple(kw.lower() for words in d.values() for kw in words)
-    return ()
+def _default_lexicon_path() -> Path:
+    return Path(__file__).resolve().parents[3] / "policies" / "lexicons" / "default.yaml"
 
 
-DISTRESS_KEYWORDS = _load_distress_keywords()
+def load_distress_keywords(lex_path: Path | None = None) -> tuple[str, ...]:
+    """Load distress keywords from YAML lexicon. Raises if missing or empty."""
+    path = lex_path or _default_lexicon_path()
+    if not path.exists():
+        raise FileNotFoundError(f"Required lexicon file missing: {path}")
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or "distress" not in data or not data["distress"]:
+        raise ValueError(f"Lexicon file missing non-empty 'distress' section: {path}")
+    d = data["distress"]
+    keywords = tuple(kw.lower() for words in d.values() for kw in words)
+    if not keywords:
+        raise ValueError(f"Lexicon 'distress' section is empty: {path}")
+    return keywords
+
+
+DISTRESS_KEYWORDS = load_distress_keywords()
 
 
 @dataclass(frozen=True)
