@@ -1,5 +1,6 @@
-"""Enforce SUBMISSION.md <= 800 words and all 8 required sections."""
+"""Enforce SUBMISSION.md <= 800 words, all 8 required sections, and placeholder check when FINAL=1."""
 
+import os
 from pathlib import Path
 
 
@@ -18,3 +19,7 @@ def test_submission_wordcount_and_sections():
         "8. AI Assistance Audit Log",
     ):
         assert sec in text, f"Missing section: {sec}"
+
+    if os.environ.get("FINAL") == "1":
+        for ph in ("[FULL NAME]", "[COLLEGE | ROLL]", "[URL]", "[PENDING_FINAL_SHA]"):
+            assert ph not in text, f"Placeholder {ph} still present with FINAL=1"

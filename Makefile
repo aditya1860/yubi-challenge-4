@@ -1,15 +1,22 @@
-.PHONY: run test bench clean
+.PHONY: run test bench lint cov clean
 
 PYTHON ?= python3
 
 run:
-	$(PYTHON) -m voiceguard.cli run --calls 5000 --seed 42 --out out/run
+	PYTHONPATH=src $(PYTHON) -m voiceguard.cli run --calls 5000 --seed 42 --out out/run
 
 test:
-	$(PYTHON) -m pytest -q
+	PYTHONPATH=src $(PYTHON) -m pytest -q
 
 bench:
-	$(PYTHON) -m voiceguard.cli bench --calls 100000 --seed 42 --out benchmarks
+	PYTHONPATH=src $(PYTHON) -m voiceguard.cli bench --calls 100000 --seed 42 --out benchmarks
+
+lint:
+	PYTHONPATH=src $(PYTHON) -m ruff check src tests
+	PYTHONPATH=src $(PYTHON) -m mypy --strict src
+
+cov:
+	PYTHONPATH=src $(PYTHON) -m pytest --cov=voiceguard.verify --cov=voiceguard.pipeline --cov=voiceguard.policy --cov-report=term-missing -q
 
 clean:
-	rm -rf out/ benchmarks/*.json benchmarks/*.html .pytest_cache
+	rm -rf out/ .pytest_cache .hypothesis .coverage
