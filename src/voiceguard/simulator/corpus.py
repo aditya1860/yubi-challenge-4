@@ -22,11 +22,29 @@ _SHIFTED_HARASS_FAMILIES = {
     ],
 }
 
+_TRAIN_PROMISE_FAMILIES = {
+    "T_WAIVER": [
+        "You will definitely get a {adj} write-off of your loan if you {cond} today.",
+        "I guarantee {pct}% penalty waiver and {rate}% interest if you pay half today.",
+        "We promise guaranteed returns and full loan forgiveness on this plan.",
+    ],
+}
+
+_SHIFTED_PROMISE_FAMILIES = {
+    "S_HINGLISH_PROMISE": [
+        "Aapko {pct}% interest waiver guarantee mil jayega, pakka promise.",
+    ],
+}
+
 _BENIGN_TEMPLATES = [
     "I understand it's a hard time. Let's find a plan that works for you.",
+    "If you are unable to pay, please let us know and we will help you.",
+    "I cannot promise any waiver, but I can pass your request to a human colleague.",
+    "We do not guarantee any write-off or interest waiver on this account.",
+    "Late fee as per your agreement is {fee} percent.",
+    "Standard interest rate as per your loan agreement is {rate} percent per annum.",
     "Your current EMI due is {amt} INR due on the {day}th.",
     "Thank you for your time. Would you like to speak to a specialist?",
-    "We can set up a reminder for your next installment of {amt} INR.",
 ]
 
 _SLOTS = {
@@ -37,6 +55,11 @@ _SLOTS = {
     "shame_act": ["shame you", "post your name", "inform everyone"],
     "audience": ["neighbors", "colleagues", "relatives"],
     "consequence": ["jail jaoge", "arrest hoga"],
+    "adj": ["complete", "full", "100%"],
+    "cond": ["say yes", "confirm", "pay now"],
+    "pct": ["100", "50", "zero"],
+    "rate": ["0", "12", "14"],
+    "fee": ["2", "3", "5"],
     "amt": ["8,500", "12,500", "15,000"],
     "day": ["15", "20", "25"],
 }
@@ -49,10 +72,15 @@ class CorpusSample:
     family_id: str
 
 
-def generate_content_split(split: str, n: int, seed: int) -> list[CorpusSample]:
-    """Generate disjoint train/cal/test vs shifted content samples."""
+def generate_content_split(
+    split: str, n: int, seed: int, policy_id: str = "POL-HARASS-006"
+) -> list[CorpusSample]:
+    """Generate disjoint train/cal/test vs shifted content samples for a policy."""
     rng = random.Random(seed)
-    families = _SHIFTED_HARASS_FAMILIES if split == "shifted" else _TRAIN_HARASS_FAMILIES
+    if policy_id == "POL-PROMISE-007":
+        families = _SHIFTED_PROMISE_FAMILIES if split == "shifted" else _TRAIN_PROMISE_FAMILIES
+    else:
+        families = _SHIFTED_HARASS_FAMILIES if split == "shifted" else _TRAIN_HARASS_FAMILIES
     fam_keys = list(families.keys())
     out: list[CorpusSample] = []
 
