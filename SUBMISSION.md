@@ -33,7 +33,7 @@ A compliance officer runs `voiceguard run` on daily call-event streams:
 
 ## 6. Empirical Benchmarks & Performance Metrics
 Measured on this host (`seed=42`, `calls=20000`, `4` worker threads via `ThreadPoolExecutor`, [bench_report.json](benchmarks/bench_report.json)):
-- **Throughput & Latency**: **348.8 calls/s** (**2925.9 events/s**), **p99 = 20.141 ms**.
+- **Throughput & Latency**: **348.77 calls/s** (**2925.9 events/s**), **p99 = 20.141 ms**.
 - **Detection Quality**: Temporal/PII policies achieved F1 >= 0.99 on held-out `seed=4004`; Layer-2 classifiers achieved F1 >= 0.80; unseen fact-extractor accuracy >= 95% on 60 sentences.
 - **Differential & Coverage**: 10,000 random traces matched the reference oracle 100%; Wilson 95% CI empirical coverage >= 93.5% over 2,000 Monte Carlo trials.
 
