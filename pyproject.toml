@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools==75.8.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voiceguard"
+version = "0.1.0"
+description = "Continuous AI Voice Agent Safety & Invariant Verification"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic==2.13.3",
+    "numpy==2.4.4",
+    "pyyaml==6.0.3",
+    "scikit-learn==1.8.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.1.1",
+    "hypothesis==6.170.28",
+]
+
+[project.scripts]
+voiceguard = "voiceguard.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
