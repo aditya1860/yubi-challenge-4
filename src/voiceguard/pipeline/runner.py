@@ -6,7 +6,7 @@ import hashlib
 import time
 import zlib
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -61,6 +61,29 @@ class PipelineResult:
     latency_ms_p999: float
     verdicts: dict[str, CallVerdict]
     quarantine: list[QuarantineRecord]
+
+
+_WORKER_PACK: PolicyPack | None = None
+_WORKER_MODELS: dict[str, CalibratedContentModel] | None = None
+_WORKER_JUDGE: Judge | None = None
+
+
+def _init_worker(pack: PolicyPack, models: dict[str, CalibratedContentModel], judge: Judge | None) -> None:
+    global _WORKER_PACK, _WORKER_MODELS, _WORKER_JUDGE
+    _WORKER_PACK = pack
+    _WORKER_MODELS = models
+    _WORKER_JUDGE = judge
+
+
+def _process_shard_mp(shard: list[tuple[str, list[CallEvent]]]) -> list[tuple[CallVerdict, str, float]]:
+    assert _WORKER_PACK is not None and _WORKER_MODELS is not None
+    out: list[tuple[CallVerdict, str, float]] = []
+    for cid, evs in shard:
+        c0 = time.perf_counter()
+        v = audit_call_events(cid, evs, _WORKER_PACK, _WORKER_MODELS, judge=_WORKER_JUDGE)
+        dt_ms = (time.perf_counter() - c0) * 1000.0
+        out.append((v, _stream_hash(evs), dt_ms))
+    return out
 
 
 def run_pipeline(
@@ -121,8 +144,12 @@ def run_pipeline(
             active_sink.write(v, sh)
             latencies_ms.append(dt_ms)
     else:
-        with ThreadPoolExecutor(max_workers=workers) as pool:
-            for shard_res in pool.map(_process_shard, shards):
+        with ProcessPoolExecutor(
+            max_workers=workers,
+            initializer=_init_worker,
+            initargs=(pack, models, judge),
+        ) as pool:
+            for shard_res in pool.map(_process_shard_mp, shards):
                 for v, sh, dt_ms in shard_res:
                     active_sink.write(v, sh)
                     latencies_ms.append(dt_ms)
