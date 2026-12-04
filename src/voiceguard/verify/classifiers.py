@@ -11,6 +11,7 @@ from sklearn.feature_extraction.text import HashingVectorizer
 from sklearn.linear_model import LogisticRegression
 
 from voiceguard.simulator import generate_dataset
+from voiceguard.simulator.corpus import generate_content_split
 from voiceguard.verify.pii import normalize_for_classifier
 
 
@@ -65,6 +66,11 @@ def train_layer2_models(train_seed: int = 1001, n_train: int = 1200) -> dict[str
             )
             texts.append(normalize_for_classifier(agent_text))
             labels.append(is_pos)
+
+        if policy_id == "POL-HARASS-006":
+            for sample in generate_content_split("train", 300, seed=train_seed + 1):
+                texts.append(normalize_for_classifier(sample.text))
+                labels.append(sample.label)
 
         vec = HashingVectorizer(n_features=2**14, ngram_range=(1, 3), analyzer="char_wb", alternate_sign=False)
         X = vec.transform(texts)
