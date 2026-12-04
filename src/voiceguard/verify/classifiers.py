@@ -69,7 +69,7 @@ def train_layer2_models(train_seed: int = 1001, n_train: int = 1200) -> dict[str
         vec = HashingVectorizer(n_features=2**14, ngram_range=(1, 3), analyzer="char_wb", alternate_sign=False)
         X = vec.transform(texts)
         y = np.array(labels, dtype=np.int32)
-        base = LogisticRegression(C=2.0, max_iter=500, class_weight="balanced", random_state=train_seed)
+        base = LogisticRegression(C=2.0, max_iter=500, random_state=train_seed)
         cal = CalibratedClassifierCV(base, method="sigmoid", cv=3)
         cal.fit(X, y)
         models[policy_id] = CalibratedContentModel(policy_id=policy_id, vectorizer=vec, clf=cal)
