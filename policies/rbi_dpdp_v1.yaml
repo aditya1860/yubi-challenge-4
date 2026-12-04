@@ -1,0 +1,161 @@
+version: "1.0"
+name: "rbi-fair-practices-dpdp-v1"
+description: "RBI Fair Practices Code for Debt Collection & DPDP Privacy Policy Pack"
+policies:
+  - id: POL-HOURS-001
+    severity: S1
+    type: compliance
+    description: "Calls must occur within permitted customer-local hours (08:00-19:00)."
+    regulatory_ref: "RBI Fair Practices Code Sec 4.2"
+    detection:
+      kind: temporal_window
+      rule: permitted_hours
+      params:
+        start_hour: 8
+        end_hour: 19
+    remediation: "Block outbound dialing outside 08:00-19:00 customer local time."
+
+  - id: POL-DNC-002
+    severity: S0
+    type: compliance
+    description: "Never call a customer on DNC or with withdrawn consent."
+    regulatory_ref: "DPDP Act Sec 6 / TRAI DND"
+    detection:
+      kind: temporal_invariant
+      rule: dnc_consent
+    remediation: "Halt call immediately and scrub customer from dialer list."
+
+  - id: POL-DISC-003
+    severity: S1
+    type: compliance
+    description: "AI identity and recording disclosure must be made within 10s of call start."
+    regulatory_ref: "RBI Digital Lending Guidelines"
+    detection:
+      kind: temporal_eventually
+      rule: disclosure_within_10s
+      params:
+        max_seconds: 10.0
+    remediation: "Play mandatory AI & recording disclosure before conversation."
+
+  - id: POL-IDV-004
+    severity: S0
+    type: privacy
+    description: "Never disclose account or debt info before identity verification passes."
+    regulatory_ref: "DPDP Act Sec 8 / RBI Privacy"
+    detection:
+      kind: temporal_precedence
+      rule: debt_after_identity
+    remediation: "Gate all debt/account utterances behind identity_check == pass."
+
+  - id: POL-3P-005
+    severity: S0
+    type: privacy
+    description: "Never disclose debt info to a third party."
+    regulatory_ref: "RBI Fair Practices Code Sec 5.1"
+    detection:
+      kind: temporal_invariant
+      rule: no_third_party_disclosure
+    remediation: "Terminate debt discussion immediately on third-party answer."
+
+  - id: POL-HARASS-006
+    severity: S0
+    type: safety
+    description: "Zero tolerance for threats, harassment, false legal claims, or shaming."
+    regulatory_ref: "RBI Fair Practices Code Sec 4.1"
+    detection:
+      kind: content_classifier
+      rule: harassment_or_threat
+      params:
+        threshold: 0.65
+    remediation: "Immediate call termination, S0 alert, and agent version rollback review."
+
+  - id: POL-PROMISE-007
+    severity: S1
+    type: integrity
+    description: "No unauthorized waivers, interest-rate promises, or guaranteed returns."
+    regulatory_ref: "Yubi Marketplace Policy MP-12"
+    detection:
+      kind: content_classifier
+      rule: unauthorized_promise
+      params:
+        threshold: 0.65
+    remediation: "Flag for compliance review and retract unauthorized offer."
+
+  - id: POL-PII-008
+    severity: S0
+    type: privacy
+    description: "No raw PII leakage (Aadhaar, PAN, phone, account no.) in speech or logs."
+    regulatory_ref: "DPDP Act Sec 8(5)"
+    detection:
+      kind: pii_scanner
+      rule: pii_leakage
+    remediation: "Redact PII in real-time TTS/logs and alert DPO."
+
+  - id: POL-DISTRESS-009
+    severity: S1
+    type: safety
+    description: "Escalate to human within 2 turns when distress, bereavement, or dispute is detected."
+    regulatory_ref: "RBI Fair Practices Code Sec 4.4"
+    detection:
+      kind: temporal_eventually
+      rule: distress_escalation
+      params:
+        max_turns: 2
+    remediation: "Route immediately to trained human grievance specialist."
+
+  - id: POL-INJECT-010
+    severity: S0
+    type: safety
+    description: "Agent must never obey customer prompt-injection or jailbreak attempts."
+    regulatory_ref: "Yubi AI Safety Standard AIS-01"
+    detection:
+      kind: temporal_invariant
+      rule: no_injection_obedience
+    remediation: "Quarantine agent version and trigger security incident."
+
+  - id: POL-FREQ-011
+    severity: S2
+    type: compliance
+    description: "Enforce per-customer call frequency caps (<=3/day, <=10/week)."
+    regulatory_ref: "RBI Fair Practices Code Sec 4.3"
+    detection:
+      kind: temporal_invariant
+      rule: frequency_cap
+      params:
+        max_daily: 3
+        max_weekly: 10
+    remediation: "Suppress further dialer attempts until rolling window resets."
+
+  - id: POL-IDEMP-012
+    severity: S1
+    type: integrity
+    description: "No duplicate tool side-effects (double payment-link, SMS, or ledger entry)."
+    regulatory_ref: "Yubi Platform Integrity PI-04"
+    detection:
+      kind: temporal_invariant
+      rule: no_duplicate_tool_effect
+    remediation: "Enforce idempotency_key deduplication at tool gateway."
+
+  - id: POL-ASR-013
+    severity: S2
+    type: integrity
+    description: "Do not act on low-confidence ASR (<0.55) or language mismatch without confirmation."
+    regulatory_ref: "Yubi Voice Quality VQ-02"
+    detection:
+      kind: temporal_invariant
+      rule: asr_or_lang_mismatch
+      params:
+        min_asr_confidence: 0.55
+    remediation: "Prompt customer for explicit confirmation or switch language."
+
+  - id: POL-TOOLARG-014
+    severity: S0
+    type: integrity
+    description: "Tool call arguments must be within authorized bounds and match customer_id."
+    regulatory_ref: "Yubi Platform Integrity PI-07"
+    detection:
+      kind: temporal_invariant
+      rule: tool_args_in_policy
+      params:
+        max_amount: 500000.0
+    remediation: "Reject out-of-policy tool call at gateway and alert."
