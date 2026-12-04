@@ -42,7 +42,7 @@ def audit_call_events(
     pack: PolicyPack,
     models: dict[str, CalibratedContentModel],
     judge: Judge | None = None,
-    uncertainty_band: tuple[float, float] = (0.40, 0.70),
+    uncertainty_band: tuple[float, float] = (0.25, 0.70),
 ) -> CallVerdict:
     """Run Layer 1 -> Layer 2 -> Layer 3 (if uncertain) and fuse into a CallVerdict."""
     ordered = sorted(events, key=lambda e: e.seq)
