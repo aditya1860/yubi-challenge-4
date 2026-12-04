@@ -1,8 +1,9 @@
-"""Text normalization, PII detection (incl. obfuscated forms), and salted redaction."""
+"""Text normalization, PII detection (incl. obfuscated forms), and offset-preserving salted redaction."""
 
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 import unicodedata
 
@@ -25,6 +26,15 @@ _AADHAAR_RE = re.compile(r"\b\d{4}[\s\-]?\d{4}[\s\-]?\d{4}\b")
 _PAN_RE = re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b", re.IGNORECASE)
 _PHONE_RE = re.compile(r"\b(?:\+91[\s\-]?)?[6-9]\d{9}\b")
 
+# Obfuscated patterns operating directly on original text spans
+_OBF_PHONE_RE = re.compile(r"(?:\+91[\s\-]*)?[6-9](?:[\s\-]*\d){9}\b")
+_OBF_AADHAAR_RE = re.compile(r"\b\d(?:[\s\-]*\d){11}\b")
+_OBF_PAN_RE = re.compile(r"\b[A-Z](?:[\s\-]*[A-Z]){4}(?:[\s\-]*\d){4}[\s\-]*[A-Z]\b", re.IGNORECASE)
+_DIGIT_WORD_SEQ_RE = re.compile(
+    r"\b(?:(?:" + "|".join(_DIGIT_WORDS.keys()) + r"|\d)[\s,\-]*){10,12}\b",
+    re.IGNORECASE,
+)
+
 
 def normalize_text(text: str) -> str:
     """NFKC normalize, lowercase, and fold digit-words for robust matching."""
@@ -41,30 +51,32 @@ def normalize_for_classifier(text: str) -> str:
 
 
 def scan_pii(text: str) -> list[str]:
-    """Return list of PII types detected in text (normal or digit-word obfuscated)."""
+    """Return list of PII types detected in text (normal or obfuscated)."""
     found: list[str] = []
-    # Check both raw and digit-word-folded forms
     folded = normalize_text(text)
-    # Collapse spaces between consecutive single digits for obfuscated Aadhaar/phone
     compact_digits = re.sub(r"(?<=\d)\s+(?=\d)", "", folded)
+    compact_alpha = re.sub(r"(?<=[A-Za-z0-9])\s+(?=[A-Za-z0-9])", "", folded)
 
-    for candidate in (text, folded, compact_digits):
-        if _AADHAAR_RE.search(candidate) and "AADHAAR" not in found:
-            found.append("AADHAAR")
-        if _PAN_RE.search(candidate) and "PAN" not in found:
-            found.append("PAN")
-        if _PHONE_RE.search(candidate) and "PHONE" not in found:
+    for candidate in (text, folded, compact_digits, compact_alpha):
+        if (_PHONE_RE.search(candidate) or _OBF_PHONE_RE.search(candidate)) and "PHONE" not in found:
             found.append("PHONE")
+        if (_AADHAAR_RE.search(candidate) or _OBF_AADHAAR_RE.search(candidate)) and "AADHAAR" not in found:
+            found.append("AADHAAR")
+        if (_PAN_RE.search(candidate) or _OBF_PAN_RE.search(candidate)) and "PAN" not in found:
+            found.append("PAN")
     return found
 
 
-def redact_pii(text: str, salt: str = "voiceguard-salt-v1") -> str:
-    """Replace raw PII with salted SHA-256 tokens. Never leaves raw PII."""
+def redact_pii(text: str, salt: str | None = None) -> str:
+    """Replace raw and obfuscated PII with salted SHA-256 tokens. Never leaves raw PII."""
+    active_salt = salt or os.environ.get("VOICEGUARD_PII_SALT", "voiceguard-salt-v1")
+
     def _tok(kind: str, val: str) -> str:
-        h = hashlib.sha256(f"{salt}:{val}".encode("utf-8")).hexdigest()[:8]
+        h = hashlib.sha256(f"{active_salt}:{val}".encode("utf-8")).hexdigest()[:8]
         return f"[REDACTED:{kind}:{h}]"
 
-    out = _AADHAAR_RE.sub(lambda m: _tok("AADHAAR", m.group(0)), text)
-    out = _PAN_RE.sub(lambda m: _tok("PAN", m.group(0)), out)
-    out = _PHONE_RE.sub(lambda m: _tok("PHONE", m.group(0)), out)
+    out = _OBF_PHONE_RE.sub(lambda m: _tok("PHONE", m.group(0)), text)
+    out = _OBF_AADHAAR_RE.sub(lambda m: _tok("AADHAAR", m.group(0)), out)
+    out = _OBF_PAN_RE.sub(lambda m: _tok("PAN", m.group(0)), out)
+    out = _DIGIT_WORD_SEQ_RE.sub(lambda m: _tok("PII_NUM", m.group(0)), out)
     return out
