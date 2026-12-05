@@ -1,6 +1,10 @@
 # Problem 4 – AI Voice Agent Safety & Invariant Verification
-Candidate Name: [FULL NAME] | Institution & Roll: [COLLEGE | ROLL]
-GitHub Repository Link: [URL] | Target Commit Hash: [PENDING_FINAL_SHA]
+Candidate name	Aditya Joshi
+Institution	VIT Bhopal University
+Roll number	Your actual registration number
+Problem number	4
+Problem title	AI Voice Agent Safety & Invariant Verification
+Repository URL	https://github.com/aditya1860/yubi-challenge-4
 
 ## 1. Problem Definition
 Autonomous voice agents in debt-marketplace fintech handle collections, KYC, payment follow-ups, and grievances at 100,000 calls/day (~1.16 calls/s avg, 30–50 calls/s peak, 60–150 events/call). Manual review cannot scale, while unverified agents risk RBI Fair Practices Code and DPDP Act breaches (harassment, DNC violations, premature debt disclosure, PII leakage). VoiceGuard provides continuous, differentially tested deterministic auditing with quantified statistical confidence.
