@@ -21,3 +21,9 @@ This file records genuine bugs/flaws produced by AI during development, how they
 - **How detected**: Independent audit (T2.1) on unseen phrasing.
 - **Root cause**: Over-reliance on simulator-template keywords instead of compositional YAML lexicons.
 - **Fix**: Moved all semantic patterns to `policies/lexicons/default.yaml` and required debt/loan/amount context for debt disclosure.
+
+## Entry 5: Verbatim test sentences leaked into corpus.py training templates
+- **What AI produced**: `corpus.py` contained verbatim test sentences in `_TRAIN_HARASS_FAMILIES` and `_TRAIN_PROMISE_FAMILIES`, and `test_task12_unseen_60.py` repeated ~20 sentences with `* 3`.
+- **How detected**: Independent audit caught the verbatim overlap and non-unique test set.
+- **Root cause**: Adding regression phrases directly into training templates instead of keeping held-out unseen evaluation strictly disjoint.
+- **Fix**: Removed all verbatim test sentences from `corpus.py`, rewrote `test_task12_unseen_60.py` with 60 unique sentences, and added an automated trigram-Jaccard (`< 0.80`) leakage gate.
