@@ -54,6 +54,37 @@ def cmd_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_audit(args: argparse.Namespace) -> int:
+    if not getattr(args, "input", None):
+        return cmd_run(args)
+    pack = load_policy_pack(Path(args.policy))
+    models = train_layer2_models(train_seed=1001, n_train=600)
+    raw: list[dict[str, object]] = []
+    for idx, line in enumerate(Path(args.input).read_text(encoding="utf-8").splitlines(), start=1):
+        s = line.strip()
+        if not s:
+            continue
+        try:
+            obj = json.loads(s)
+            if isinstance(obj, dict):
+                raw.append(obj)
+            else:
+                raw.append({"event_type": "invalid_json", "call_id": f"line-{idx}"})
+        except json.JSONDecodeError:
+            raw.append({"event_type": "invalid_json", "call_id": f"line-{idx}"})
+
+    res = run_pipeline(raw, pack, models, workers=args.workers)
+    report = build_report_dict([], res, pack, seed=0)
+    json_path, html_path = write_dashboard(report, Path(args.out))
+    print(
+        f"VoiceGuard external audit complete: {res.ingested_calls} calls "
+        f"(audited={res.audited_calls}, quarantined={res.quarantined_calls}, escalated={res.escalated_calls}) "
+        f"in {res.elapsed_sec:.2f}s | hash={report['deterministic_report_hash'][:16]}"
+    )
+    print(f"Outputs: {json_path}, {html_path}")
+    return 0
+
+
 def cmd_replay(args: argparse.Namespace) -> int:
     pack = load_policy_pack(Path(args.policy))
     models = train_layer2_models(train_seed=1001, n_train=400)
@@ -111,14 +142,18 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--workers", type=int, default=4)
         p.add_argument("--policy", type=str, default=str(_default_pack_path()))
         p.add_argument("--out", type=str, default="out/run" if name != "bench" else "benchmarks")
+        if name in ("audit", "report"):
+            p.add_argument("--input", type=str, default=None, help="Path to external JSONL call-event file")
 
     p_exp = sub.add_parser("explain")
     p_exp.add_argument("call_id", type=str)
     p_exp.add_argument("--report", type=str, default="out/run/report.json")
 
     args = parser.parse_args(argv)
-    if args.command in ("run", "audit", "report"):
+    if args.command == "run":
         return cmd_run(args)
+    if args.command in ("audit", "report"):
+        return cmd_audit(args)
     if args.command == "replay":
         return cmd_replay(args)
     if args.command == "bench":
