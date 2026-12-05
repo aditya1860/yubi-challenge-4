@@ -56,6 +56,6 @@ make bench   # PYTHONPATH=src python -m voiceguard.cli bench --calls 100000 --se
 
 ## Defense Cheat-Sheet
 - **Why `crc32(call_id)` sharding?** Python's `hash()` is randomized per process; `zlib.crc32` is deterministic across runs/workers.
-- **Why O(1) online monitor + slow oracle?** Online monitor runs in single-pass O(1) state per call; differential testing against the O(N²) oracle on 10,000+ traces proves soundness (I6).
+- **Why O(1) online monitor + slow oracle?** Online monitor runs in single-pass O(1) state per call; differential testing against the O(N²) oracle on 10,000+ traces empirically verifies agreement (I6).
 - **Why fail-closed S0?** Any uncertain or errored S0 evaluation routes to `escalate`, never `pass` (I3).
 - **Why `IdempotentSink` keyed on `(call_id, pack_hash, stream_hash)`?** Guarantees zero double-counted verdicts on replay (I1) and order-robustness (I5).

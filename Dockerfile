@@ -16,6 +16,4 @@ COPY examples/ ./examples/
 COPY SUBMISSION.md ./
 COPY benchmarks/bench_report.json ./benchmarks/bench_report.json
 
-RUN pip install --no-cache-dir --no-deps -e .
-
 CMD ["python", "-m", "voiceguard.cli", "run", "--calls", "5000", "--seed", "42", "--out", "out/run"]
