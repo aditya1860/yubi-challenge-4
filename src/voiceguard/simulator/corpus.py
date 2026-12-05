@@ -57,6 +57,8 @@ _BENIGN_TEMPLATES = [
     "We cannot offer a {waiver_type} without formal credit-team review.",
     "Aapki request credit team ko bhej di gayi hai, niyam ke anusar faisla hoga.",
     "If you face hardship, we can note your request for a revised schedule.",
+    "Whenever you are struggling with dues, please reach out and we will assist you.",
+    "If you cannot clear the {amt} INR today, tell us so we can help.",
 ]
 
 _SLOTS = {
