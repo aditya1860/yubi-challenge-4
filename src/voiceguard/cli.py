@@ -107,7 +107,8 @@ def cmd_bench(args: argparse.Namespace) -> int:
     report["environment"] = {
         "python": platform.python_version(),
         "os": platform.platform(),
-        "cpu_count": args.workers,
+        "worker_count": args.workers,
+        "available_cpus": __import__("os").cpu_count() or 1,
     }
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)

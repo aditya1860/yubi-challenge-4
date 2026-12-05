@@ -39,15 +39,16 @@ def build_report_dict(
             policy_counts[pid] += 1
 
     denom = len(res.verdicts)
-    has_ground_truth = len(calls) > 0
+    audited_calls = [c for c in calls if c.call_id in res.verdicts]
+    has_ground_truth = len(audited_calls) > 0
     policy_summary = []
     for p in pack.policies:
         k = policy_counts[p.id]
         est, lo, hi = wilson_ci(k, denom) if denom > 0 else (0.0, 0.0, 1.0)
         if has_ground_truth:
-            y_true = [p.id in c.ground_truth_violations for c in calls]
-            y_pred = [p.id in res.verdicts[c.call_id].violated_policies for c in calls if c.call_id in res.verdicts]
-            m = compute_policy_metrics(p.id, y_true[: len(y_pred)], y_pred)
+            y_true = [p.id in c.ground_truth_violations for c in audited_calls]
+            y_pred = [p.id in res.verdicts[c.call_id].violated_policies for c in audited_calls]
+            m = compute_policy_metrics(p.id, y_true, y_pred)
             prec: float | None = round(m.precision, 4)
             rec: float | None = round(m.recall, 4)
             f1_val: float | None = round(m.f1, 4)
@@ -197,7 +198,7 @@ def write_dashboard(report: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
 <svg width="420" height="80">
   <rect x="0" y="0" width="420" height="80" fill="#1e293b" rx="6"/>
   <text x="14" y="28" fill="#38bdf8" font-size="13">p99 Latency: {perf['latency_ms_p99']} ms (SLA &lt; 50 ms)</text>
-  <text x="14" y="54" fill="#94a3b8" font-size="12">Drift PSI: nominal (&lt; 0.10) | Reliability: Platt calibrated</text>
+  <text x="14" y="54" fill="#94a3b8" font-size="12">Drift PSI: N/A (single-batch run) | Reliability: Platt calibrated</text>
 </svg>
 <h2>Per-Call Evidence View</h2>
 <table>

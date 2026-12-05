@@ -3,7 +3,7 @@ Candidate Name: [FULL NAME] | Institution & Roll: [COLLEGE | ROLL]
 GitHub Repository Link: [URL] | Target Commit Hash: [PENDING_FINAL_SHA]
 
 ## 1. Problem Definition
-Autonomous voice agents in debt-marketplace fintech handle collections, KYC, payment follow-ups, and grievances at 100,000 calls/day (~1.16 calls/s avg, 30–50 calls/s peak, 60–150 events/call). Manual review cannot scale, while unverified agents risk RBI Fair Practices Code and DPDP Act breaches (harassment, DNC violations, premature debt disclosure, PII leakage). VoiceGuard provides continuous, deterministic, provably sound auditing with quantified statistical confidence.
+Autonomous voice agents in debt-marketplace fintech handle collections, KYC, payment follow-ups, and grievances at 100,000 calls/day (~1.16 calls/s avg, 30–50 calls/s peak, 60–150 events/call). Manual review cannot scale, while unverified agents risk RBI Fair Practices Code and DPDP Act breaches (harassment, DNC violations, premature debt disclosure, PII leakage). VoiceGuard provides continuous, differentially tested deterministic auditing with quantified statistical confidence.
 
 ## 2. Solution Approach with usecase
 A compliance officer runs `voiceguard run` on daily call-event streams:

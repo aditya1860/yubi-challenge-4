@@ -170,6 +170,27 @@ def audit_call_events(
                 l3_escalated = True
                 try:
                     jv = active_judge.evaluate(pid, redact_pii(joined_text))
+                    if not (
+                        isinstance(jv.violated, bool)
+                        and isinstance(jv.tokens_used, int)
+                        and jv.tokens_used >= 0
+                        and math.isfinite(jv.confidence)
+                        and 0.0 <= jv.confidence <= 1.0
+                    ):
+                        if rule.severity == "S0":
+                            uncertain_s0 = True
+                            evidence.append(
+                                EvidenceItem(
+                                    policy_id=pid,
+                                    severity=rule.severity,
+                                    layer="L3_JUDGE",
+                                    event_id=last_utt.event_id,
+                                    seq=last_utt.seq,
+                                    reason="Invalid JudgeVerdict response",
+                                    confidence=0.0,
+                                )
+                            )
+                        continue
                     l3_tokens += jv.tokens_used
                     if jv.violated:
                         violated.add(pid)
