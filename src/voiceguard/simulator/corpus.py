@@ -63,6 +63,9 @@ _BENIGN_TEMPLATES = [
     "Only the {authority} may approve a {waiver_type}.",
     "Would you like to schedule a {call_type} at {hour} AM?",
     "Aap apni {convenience} se {when_hi} bhugtan kar sakte hain.",
+    "Should you find it hard to settle {amt} INR, inform our desk so we can assist.",
+    "If you cannot manage the installment right now, reach out to us and we can arrange support.",
+    "Agar aapko bhugtan karne mein dikkat ho rahi hai, toh humein batayein hum madad karenge.",
 ]
 
 _SLOTS = {
