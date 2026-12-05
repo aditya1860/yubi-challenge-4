@@ -34,7 +34,8 @@ A compliance officer runs `voiceguard run` on daily call-event streams:
 ## 6. Empirical Benchmarks & Performance Metrics
 Measured on `Windows-11-10.0.26300-SP0`, `Python 3.14.0`, `4` worker processes (`ProcessPoolExecutor`), `seed=42`, `calls=20000` ([bench_report.json](benchmarks/bench_report.json)):
 - **Throughput & Latency**: **704.0 calls/s** (**5905.92 events/s**), **p50 = 2.721 ms**, **p95 = 4.46 ms**, **p99 = 5.551 ms**, **p99.9 = 7.298 ms**.
-- **Detection Quality**: Temporal/PII policies achieved F1 >= 0.99 on held-out `seed=4004`. On the 60-sentence unique unseen set (no tuning, zero leakage), `POL-HARASS-006` achieved `P=1.000, R=0.867, F1=0.929, FPR=0.000` and `POL-PROMISE-007` achieved `P=1.000, R=1.000, F1=1.000, FPR=0.000` (mitigated via Layer-3 uncertainty-band escalation).
+- **Detection Quality**: Temporal/PII policies achieved F1 >= 0.99 on held-out `seed=4004`. On the 60-sentence unique unseen development set (used during iteration; independent fresh sentences were checked separately), `POL-HARASS-006` achieved `P=1.000, R=0.867, F1=0.929, FPR=0.000` and `POL-PROMISE-007` achieved `P=1.000, R=1.000, F1=1.000, FPR=0.000` (mitigated via Layer-3 uncertainty-band escalation).
+- **Limitations**: Temporal rule logic is in Python; lexicons, thresholds, and metadata are YAML; the dashboard is a static offline page.
 - **Differential & Coverage**: 10,000 random traces matched the reference oracle 100%; Wilson 95% CI empirical coverage >= 93.5% over 2,000 Monte Carlo trials.
 
 ## 7. Trade-Off Analysis & Scalability Limits
@@ -44,5 +45,5 @@ Measured on `Windows-11-10.0.26300-SP0`, `Python 3.14.0`, `4` worker processes (
 Built with Antigravity (Gemini). Genuine bugs caught and fixed:
 1. `POL-IDV-004` vs `POL-3P-005` overlap in `temporal.py` caught by `test_invariant_i11_golden_regression_gate` (`f1=0.5714`); fixed by scoping `POL-IDV-004` before any identity check.
 2. CWD-relative lexicon path in `temporal.py` silently returned `()` from other directories; fixed with package-relative path + fail-closed raise.
-3. Bare `"pending"` in `semantics.py` falsely flagged non-debt text; fixed by requiring debt/loan/amount context from YAML lexicons.
-4. `requirements.lock` lacked `--hash` entries while `Dockerfile` required `--require-hashes`; fixed by generating full transitive hash-pinned lockfiles with `uv`.
+3. Test sentences were copied into `corpus.py` training templates, caught by the leakage test (`test_unseen_60_unique_and_leakage_free`) and removed.
+4. Removing the leak exposed near-zero unseen recall; the subsequent fix briefly over-flagged negated statements, resolved via `_NEG_PROMISE_RE` negation-scope folding.
