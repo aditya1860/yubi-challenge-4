@@ -155,12 +155,15 @@ def write_dashboard(report: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
 
     json_path.write_text(json.dumps(report, indent=2, sort_keys=True), encoding="utf-8")
 
+    def _fmt(val: float | None) -> str:
+        return f"{val:.3f}" if val is not None else "N/A"
+
     rows = "\n".join(
         f"<tr><td>{html.escape(p['policy_id'])}</td><td>{p['severity']}</td><td>{p['count']}</td>"
         f"<td>{p['rate']*100:.2f}% [{p['ci_95'][0]*100:.2f}%, {p['ci_95'][1]*100:.2f}%]</td>"
-        f"<td>{f'{p[\"precision\"]:.3f}' if p['precision'] is not None else 'N/A'}</td>"
-        f"<td>{f'{p[\"recall\"]:.3f}' if p['recall'] is not None else 'N/A'}</td>"
-        f"<td>{f'{p[\"f1\"]:.3f}' if p['f1'] is not None else 'N/A'}</td></tr>"
+        f"<td>{_fmt(p['precision'])}</td>"
+        f"<td>{_fmt(p['recall'])}</td>"
+        f"<td>{_fmt(p['f1'])}</td></tr>"
         for p in report["policies"]
     )
     cons = report["conservation"]
