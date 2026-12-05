@@ -32,14 +32,14 @@ A compliance officer runs `voiceguard run` on daily call-event streams:
 - **I7 PII Safety & I8 Policy Integrity**: Automated regex scan confirms zero raw PII in outputs; YAML edits alter `pack_hash`.
 
 ## 6. Empirical Benchmarks & Performance Metrics
-- **Docker Demo (Linux / Python 3.11.9)**: Cold build `228.5s`, cached build `14.1s`. `5,003` calls (`audited=5000, quarantined=2, escalated=1`) in **5.20s** (**963.0 calls/s**, **p99 = 6.106 ms**, hash `61515a80b539f16b`). Docker tests: `39 passed in 117.55s` (Windows core coverage: `98%`).
-- **Benchmark (`Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36`, `Python 3.11.9`, `4` worker processes, `seed=42`, [bench_report.json](benchmarks/bench_report.json))**: **494.81 calls/s** (**4155.66 events/s**), **p50 = 7.099 ms**, **p95 = 9.346 ms**, **p99 = 13.032 ms**, **p99.9 = 18.994 ms**.
+- **Demo (`5,003` calls: `audited=5000, quarantined=2, escalated=1`)**: `12.87s` (`388.7 calls/s`, `p99 = 5.371 ms`, deterministic hash `e34d6784067d1320`).
+- **Benchmark (`Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36`, `Python 3.11.9`, `worker_count=4`, `available_cpus=16`, `seed=42`, [bench_report.json](benchmarks/bench_report.json))**: **1250.39 calls/s** (**10501.33 events/s**), **p50 = 2.575 ms**, **p95 = 3.348 ms**, **p99 = 4.666 ms**, **p99.9 = 6.419 ms**.
 - **Detection Quality**: Temporal/PII policies achieved F1 >= 0.99 on held-out `seed=4004`. On the 60-sentence unique unseen development set (used during iteration; independent fresh sentences were checked separately), `POL-HARASS-006` achieved `P=1.000, R=0.867, F1=0.929, FPR=0.000` and `POL-PROMISE-007` achieved `P=1.000, R=1.000, F1=1.000, FPR=0.000` (mitigated via Layer-3 uncertainty-band escalation).
 - **Limitations**: Temporal rule logic is in Python; lexicons, thresholds, and metadata are YAML; the dashboard is a static offline page.
 - **Differential & Coverage**: 10,000 random traces matched the reference oracle 100%; Wilson 95% CI empirical coverage >= 93.5% over 2,000 Monte Carlo trials.
 
 ## 7. Trade-Off Analysis & Scalability Limits
-`ProcessPoolExecutor` with per-worker model initialization achieves 494.81 calls/s on 4 cores (Linux / Python 3.11.9). At 10x scale (1M calls/day ≈ 11.6 calls/s avg, 300–500 calls/s peak), single-node memory and in-memory `IdempotentSink` limits require Kafka partitioned by `call_id`, stateless horizontal worker pods, ClickHouse/Parquet storage, and a token-budgeted Layer-3 Judge queue.
+`ProcessPoolExecutor` with per-worker model initialization achieves 1250.39 calls/s on 4 workers (16 available CPUs, Linux / Python 3.11.9). At 10x scale (1M calls/day ≈ 11.6 calls/s avg, 300–500 calls/s peak), single-node memory and in-memory `IdempotentSink` limits require Kafka partitioned by `call_id`, stateless horizontal worker pods, ClickHouse/Parquet storage, and a token-budgeted Layer-3 Judge queue.
 
 ## 8. AI Assistance Audit Log
 Built with Antigravity (Gemini). Genuine bugs caught and fixed:

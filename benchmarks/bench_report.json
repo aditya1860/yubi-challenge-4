@@ -8,18 +8,19 @@
   },
   "deterministic_report_hash": "837f6728dba8ebd54b9b9f3f3e8788ca6f1821abc9a36720620af4ee9931cf97",
   "environment": {
-    "cpu_count": 4,
+    "available_cpus": 16,
     "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36",
-    "python": "3.11.9"
+    "python": "3.11.9",
+    "worker_count": 4
   },
   "kill_switch_recommendations": [],
   "performance": {
-    "calls_per_sec": 494.81,
-    "events_per_sec": 4155.66,
-    "latency_ms_p50": 7.099,
-    "latency_ms_p95": 9.346,
-    "latency_ms_p99": 13.032,
-    "latency_ms_p999": 18.994
+    "calls_per_sec": 1250.39,
+    "events_per_sec": 10501.33,
+    "latency_ms_p50": 2.575,
+    "latency_ms_p95": 3.348,
+    "latency_ms_p99": 4.666,
+    "latency_ms_p999": 6.419
   },
   "policies": [
     {
