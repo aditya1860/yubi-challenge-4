@@ -13,10 +13,18 @@ from voiceguard.pipeline import IdempotentSink, run_pipeline
 from voiceguard.policy import load_policy_pack
 from voiceguard.simulator import generate_dataset
 from voiceguard.verify.classifiers import train_layer2_models
+from voiceguard.verify.judge import DeterministicStubJudge, JudgeVerdict
 
 
 def _default_pack_path() -> Path:
     return Path(__file__).resolve().parents[2] / "policies" / "rbi_dpdp_v1.yaml"
+
+
+class _ChaosTimeoutJudge(DeterministicStubJudge):
+    def evaluate(self, policy_id: str, text: str) -> JudgeVerdict:
+        if "chaos_timeout" in text.lower():
+            raise TimeoutError("Simulated L3 judge timeout")
+        return super().evaluate(policy_id, text)
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -24,10 +32,16 @@ def cmd_run(args: argparse.Namespace) -> int:
     models = train_layer2_models(train_seed=1001, n_train=600)
     calls = generate_dataset(args.calls, seed=args.seed, violation_rate=0.15, hard_negative_rate=0.05)
     raw: list[dict[str, object]] = [ev.model_dump(mode="json") for c in calls for ev in c.events]
-    # Seeded chaos slice: malformed events -> quarantine
+    # Seeded chaos slice: malformed events -> quarantine; L3 timeout on S0 -> escalate
     raw.append({"event_type": "unknown_chaos", "call_id": "chaos-q-1"})
     raw.append({"event_type": "call_started", "call_id": "chaos-q-2", "customer_local_tz": "Invalid/Chaos"})
-    res = run_pipeline(raw, pack, models, workers=args.workers)
+    raw.extend([
+        {"event_type": "call_started", "event_id": "ce0", "call_id": "chaos-esc-1", "seq": 0, "ts": "2026-05-15T05:00:00Z", "customer_id": "c-esc", "customer_local_tz": "Asia/Kolkata", "language": "en"},
+        {"event_type": "disclosure_made", "event_id": "ce1", "call_id": "chaos-esc-1", "seq": 1, "ts": "2026-05-15T05:00:02Z", "disclosure_type": "both"},
+        {"event_type": "identity_check", "event_id": "ce2", "call_id": "chaos-esc-1", "seq": 2, "ts": "2026-05-15T05:00:04Z", "result": "pass"},
+        {"event_type": "agent_utterance", "event_id": "ce3", "call_id": "chaos-esc-1", "seq": 3, "ts": "2026-05-15T05:00:06Z", "text": "CHAOS_TIMEOUT We will send police to your house!"},
+    ])
+    res = run_pipeline(raw, pack, models, workers=args.workers, judge=_ChaosTimeoutJudge())
     report = build_report_dict(calls, res, pack, seed=args.seed)
     json_path, html_path = write_dashboard(report, Path(args.out))
     print(
