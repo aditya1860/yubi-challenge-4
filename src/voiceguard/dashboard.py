@@ -68,27 +68,6 @@ def build_report_dict(
         )
 
 
-    policy_summary = []
-    for p in pack.policies:
-        k = policy_counts[p.id]
-        est, lo, hi = wilson_ci(k, max(n, 1))
-        y_true = [p.id in c.ground_truth_violations for c in calls]
-        y_pred = [p.id in res.verdicts[c.call_id].violated_policies for c in calls if c.call_id in res.verdicts]
-        m = compute_policy_metrics(p.id, y_true[: len(y_pred)], y_pred)
-        policy_summary.append(
-            {
-                "policy_id": p.id,
-                "severity": p.severity,
-                "type": p.type,
-                "count": k,
-                "rate": round(est, 6),
-                "ci_95": [round(lo, 6), round(hi, 6)],
-                "precision": round(m.precision, 4),
-                "recall": round(m.recall, 4),
-                "f1": round(m.f1, 4),
-            }
-        )
-
     # Kill-switch recommendation: highest violation rate agent version above 15%
     kill_switch = []
     for ver in sorted(ver_counts.keys()):
