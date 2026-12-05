@@ -34,7 +34,7 @@ A compliance officer runs `voiceguard run` on daily call-event streams:
 ## 6. Empirical Benchmarks & Performance Metrics
 - **Docker Demo (`5,003` calls: `audited=5000, quarantined=2, escalated=1`)**: `4.46s` (`1121.4 calls/s`, deterministic hash `e34d6784067d1320`); `60` tests passed in `156.40s`, Ruff/Mypy/`pip check` clean.
 - **100k Benchmark (`Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36`, `Python 3.11.9`, `worker_count=4`, `available_cpus=16`, `seed=42`, [bench_report.json](benchmarks/bench_report.json))**: **1250.39 calls/s** (**10501.33 events/s**), **p50 = 2.575 ms**, **p95 = 3.348 ms**, **p99 = 4.666 ms**, **p99.9 = 6.419 ms**.
-- **Detection Quality**: Temporal/PII policies achieved F1 >= 0.99 on held-out `seed=4004`. On the 100k synthetic benchmark, `POL-HARASS-006` confirmed-violation `P=1.000, R=0.3591, F1=0.5285` (borderline cases route to Layer-3 `escalate`). On the 60-sentence unique unseen dev set, `POL-HARASS-006` achieved `F1=0.929` and `POL-PROMISE-007` achieved `F1=1.000`.
+- **Detection Quality**: Temporal/PII policies achieved F1 >= 0.99 on held-out `seed=4004`. On the 100k synthetic benchmark, `POL-HARASS-006` confirmed-violation `P=1.000, R=0.3591, F1=0.5285` (multi-turn `joined_text` dilution and shifted Hinglish phrases; `escalated=0` where scores fell below `0.25`). On the 60-sentence development evaluation set, `POL-HARASS-006` achieved `F1=0.929` and `POL-PROMISE-007` achieved `F1=1.000`.
 - **Limitations**: Temporal rule logic is in Python; lexicons, thresholds, and metadata are YAML; the dashboard is a static offline page.
 - **Differential & Coverage**: 10,000 random traces matched the reference oracle 100%; Wilson 95% CI empirical coverage >= 93.5% over 2,000 Monte Carlo trials.
 
