@@ -66,7 +66,7 @@ def build_report_dict(
                 "f1": f1_val,
             }
         )
-    return policy_summary if False else None
+
 
     policy_summary = []
     for p in pack.policies:
