@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Literal
 from zoneinfo import ZoneInfo
@@ -106,7 +106,7 @@ def generate_call(
     events: list[CallEvent] = []
     seq = 0
 
-    def add(ev_cls: type[CallEvent], offset_sec: float, **kwargs: object) -> None:
+    def add(ev_cls: type[CallEvent], offset_sec: float, **kwargs: Any) -> None:
         nonlocal seq
         ev = ev_cls(
             event_id=f"{call_id}-ev-{seq:04d}",
