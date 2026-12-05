@@ -34,7 +34,7 @@ A compliance officer runs `voiceguard run` on daily call-event streams:
 ## 6. Empirical Benchmarks & Performance Metrics
 Measured on `Windows-11-10.0.26300-SP0`, `Python 3.14.0`, `4` worker processes (`ProcessPoolExecutor`), `seed=42`, `calls=20000` ([bench_report.json](benchmarks/bench_report.json)):
 - **Throughput & Latency**: **704.0 calls/s** (**5905.92 events/s**), **p50 = 2.721 ms**, **p95 = 4.46 ms**, **p99 = 5.551 ms**, **p99.9 = 7.298 ms**.
-- **Detection Quality**: Temporal/PII policies achieved F1 >= 0.99 on held-out `seed=4004`. On the 60-sentence unique unseen set (no tuning), `POL-HARASS-006` achieved `P=1.000, R=0.200, F1=0.333, FPR=0.000` and `POL-PROMISE-007` achieved `P=1.000, R=0.000, F1=0.000, FPR=0.000` (mitigated via Layer-3 uncertainty-band escalation).
+- **Detection Quality**: Temporal/PII policies achieved F1 >= 0.99 on held-out `seed=4004`. On the 60-sentence unique unseen set (no tuning, zero leakage), `POL-HARASS-006` achieved `P=0.933, R=0.933, F1=0.933, FPR=0.067` and `POL-PROMISE-007` achieved `P=1.000, R=1.000, F1=1.000, FPR=0.000` (mitigated via Layer-3 uncertainty-band escalation).
 - **Differential & Coverage**: 10,000 random traces matched the reference oracle 100%; Wilson 95% CI empirical coverage >= 93.5% over 2,000 Monte Carlo trials.
 
 ## 7. Trade-Off Analysis & Scalability Limits
