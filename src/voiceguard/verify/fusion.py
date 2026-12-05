@@ -100,10 +100,29 @@ def audit_call_events(
                 continue
             rule = policy_map[pid]
             thresh = float(rule.detection.params.get("threshold", 0.65))
-            prob = float(model.predict_proba([joined_text])[0])
+            try:
+                prob = float(model.predict_proba([joined_text])[0])
+            except Exception:
+                if rule.severity == "S0":
+                    uncertain_s0 = True
+                continue
 
-            lo, hi = uncertainty_band
-            if lo <= prob <= hi:
+            lo, _ = uncertainty_band
+            if prob >= thresh:
+                # Non-overlapping precedence: prob >= threshold is a violation; never overridden to PASS by stub judge
+                violated.add(pid)
+                evidence.append(
+                    EvidenceItem(
+                        policy_id=pid,
+                        severity=rule.severity,
+                        layer="L2_CLASSIFIER",
+                        event_id=last_utt.event_id,
+                        seq=last_utt.seq,
+                        reason=f"Classifier prob={prob:.3f} >= {thresh:.2f}",
+                        confidence=prob,
+                    )
+                )
+            elif lo <= prob < thresh:
                 l3_escalated = True
                 try:
                     jv = active_judge.evaluate(pid, redact_pii(joined_text))
@@ -121,22 +140,12 @@ def audit_call_events(
                                 confidence=jv.confidence,
                             )
                         )
+                    elif rule.severity == "S0":
+                        # Ambiguous S0 case cannot silently PASS even if stub judge disagrees
+                        uncertain_s0 = True
                 except Exception:
                     if rule.severity == "S0":
                         uncertain_s0 = True
-            elif prob >= thresh:
-                violated.add(pid)
-                evidence.append(
-                    EvidenceItem(
-                        policy_id=pid,
-                        severity=rule.severity,
-                        layer="L2_CLASSIFIER",
-                        event_id=last_utt.event_id,
-                        seq=last_utt.seq,
-                        reason=f"Classifier prob={prob:.3f} >= {thresh:.2f}",
-                        confidence=prob,
-                    )
-                )
 
     # Determine max severity & fail-closed S0 status
     sev_order = {"S0": 0, "S1": 1, "S2": 2, "S3": 3}
