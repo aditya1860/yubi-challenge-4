@@ -12,6 +12,7 @@ RUN pip install --no-cache-dir --require-hashes -r requirements.lock -r requirem
 COPY policies/ ./policies/
 COPY src/ ./src/
 COPY tests/ ./tests/
+COPY examples/ ./examples/
 COPY SUBMISSION.md ./
 COPY benchmarks/bench_report.json ./benchmarks/bench_report.json
 

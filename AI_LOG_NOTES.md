@@ -39,3 +39,15 @@ This file records genuine bugs/flaws produced by AI during development, how they
 - **How detected**: Independent audit (TASK 2) reusing `IdempotentSink` across two batches.
 - **Root cause**: Mixing cumulative sink state with per-batch conservation metrics.
 - **Fix**: Tracked `batch_verdicts` per `run_pipeline` call for conservation counts while preserving `IdempotentSink` deduplication.
+
+## Entry 8: Missing S0 classifier and invalid probabilities (NaN/inf) resulted in PASS
+- **What AI produced**: `fusion.py` iterated over `models.items()` instead of `pack.policies`, and did not validate `math.isfinite(prob)` and `0 <= prob <= 1`.
+- **How detected**: Independent audit (TASK 1).
+- **Root cause**: Missing policy-driven classifier completeness check and missing probability domain validation.
+- **Fix**: Iterated over all `content_classifier` policies in `pack.policies`, escalating on missing S0 classifiers or non-finite/out-of-range probabilities.
+
+## Entry 9: External audit denominator & cumulative PipelineResult.verdicts
+- **What AI produced**: `dashboard.py` used `len(calls)` (0 for external JSONL) as the prevalence denominator and `runner.py` returned `active_sink.verdicts` (cumulative) in `PipelineResult.verdicts`.
+- **How detected**: Independent audit (TASK 2 & 3).
+- **Root cause**: Coupling external unlabeled reporting to simulator `calls` and exposing mutable sink state.
+- **Fix**: Used `len(res.verdicts)` as the denominator, returned `None` (`N/A`) for unavailable ground-truth metrics, and returned `batch_verdicts` in `PipelineResult.verdicts`.
