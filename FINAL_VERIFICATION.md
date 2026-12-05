@@ -9,7 +9,7 @@
 
 ## Benchmark (`benchmarks/bench_report.json`)
 - **Environment**: `Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36`, `Python 3.11.9`, `4` worker processes (`ProcessPoolExecutor`), `seed=42`
-- **Throughput & Latency**: `503.8 calls/s`, `4231.17 events/s`, `p50 = 6.953 ms`, `p95 = 8.847 ms`, `p99 = 12.932 ms`, `p99.9 = 30.437 ms`
+- **Throughput & Latency**: `494.81 calls/s`, `4155.66 events/s`, `p50 = 7.099 ms`, `p95 = 9.346 ms`, `p99 = 13.032 ms`, `p99.9 = 18.994 ms`
 
 ## Known Limitations
 - Temporal rule logic is in Python (`verify/temporal.py` & `verify/oracle.py`); lexicons, thresholds, and metadata are YAML (`policies/`).
