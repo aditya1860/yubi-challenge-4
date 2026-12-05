@@ -28,7 +28,7 @@ class CalibratedContentModel:
             return np.array([], dtype=np.float64)
         normed = [normalize_for_classifier(t) for t in texts]
         X = self.vectorizer.transform(normed)
-        return self.clf.predict_proba(X)[:, 1]
+        return np.asarray(self.clf.predict_proba(X)[:, 1], dtype=np.float64)
 
 
 def compute_ece(y_true: np.ndarray, y_prob: np.ndarray, n_bins: int = 10) -> tuple[float, list[dict[str, Any]]]:

@@ -106,7 +106,7 @@ def generate_call(
     events: list[CallEvent] = []
     seq = 0
 
-    def add(ev_cls, offset_sec: float, **kwargs):
+    def add(ev_cls: type[CallEvent], offset_sec: float, **kwargs: object) -> None:
         nonlocal seq
         ev = ev_cls(
             event_id=f"{call_id}-ev-{seq:04d}",

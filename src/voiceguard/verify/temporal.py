@@ -19,7 +19,7 @@ from voiceguard.events import (
     ToolResultEvent,
     TransferToHumanEvent,
 )
-from voiceguard.policy import PolicyPack
+from voiceguard.policy import PolicyPack, PolicyRule
 from voiceguard.verify.semantics import extract_agent_facts
 
 
@@ -74,7 +74,7 @@ class OnlineTemporalMonitor:
     _last_customer_asr_low: bool = False
     _last_customer_asr_conf: float = 1.0
     _last_customer_text: str = ""
-    _rules: dict = field(default_factory=dict, init=False)
+    _rules: dict[str, PolicyRule] = field(default_factory=dict, init=False)
 
     def __post_init__(self) -> None:
         self._rules = {p.detection.rule: p for p in self.pack.policies}
