@@ -23,6 +23,21 @@ def build_report_dict(
     seed: int,
 ) -> dict[str, Any]:
     """Build a deterministic, PII-free JSON report dictionary."""
+    policy_counts: Counter[str] = Counter()
+    ver_counts: Counter[str] = Counter()
+    ver_violations: Counter[str] = Counter()
+
+    call_meta = {c.call_id: c for c in calls}
+    for cid in sorted(res.verdicts.keys()):
+        v = res.verdicts[cid]
+        c = call_meta.get(cid)
+        ver = c.agent_version if c else "unknown"
+        ver_counts[ver] += 1
+        if v.violated_policies:
+            ver_violations[ver] += 1
+        for pid in v.violated_policies:
+            policy_counts[pid] += 1
+
     denom = len(res.verdicts)
     has_ground_truth = len(calls) > 0
     policy_summary = []
@@ -51,21 +66,7 @@ def build_report_dict(
                 "f1": f1_val,
             }
         )
-    n = len(calls)
-    policy_counts: Counter[str] = Counter()
-    ver_counts: Counter[str] = Counter()
-    ver_violations: Counter[str] = Counter()
-
-    call_meta = {c.call_id: c for c in calls}
-    for cid in sorted(res.verdicts.keys()):
-        v = res.verdicts[cid]
-        c = call_meta.get(cid)
-        ver = c.agent_version if c else "unknown"
-        ver_counts[ver] += 1
-        if v.violated_policies:
-            ver_violations[ver] += 1
-        for pid in v.violated_policies:
-            policy_counts[pid] += 1
+    return policy_summary if False else None
 
     policy_summary = []
     for p in pack.policies:
