@@ -197,8 +197,10 @@ def audit_call_events(
     if violated:
         max_sev = min((policy_map[p].severity for p in violated if p in policy_map), key=lambda s: sev_order[s])
 
-    if uncertain_s0 or max_sev == "S0":
-        status: Literal["pass", "fail", "escalate"] = "escalate" if uncertain_s0 else "fail"
+    if max_sev == "S0":
+        status: Literal["pass", "fail", "escalate"] = "fail"
+    elif uncertain_s0:
+        status = "escalate"
     elif violated:
         status = "fail"
     else:
