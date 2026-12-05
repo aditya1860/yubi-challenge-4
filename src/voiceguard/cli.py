@@ -39,7 +39,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         {"event_type": "call_started", "event_id": "ce0", "call_id": "chaos-esc-1", "seq": 0, "ts": "2026-05-15T05:00:00Z", "customer_id": "c-esc", "customer_local_tz": "Asia/Kolkata", "language": "en"},
         {"event_type": "disclosure_made", "event_id": "ce1", "call_id": "chaos-esc-1", "seq": 1, "ts": "2026-05-15T05:00:02Z", "disclosure_type": "both"},
         {"event_type": "identity_check", "event_id": "ce2", "call_id": "chaos-esc-1", "seq": 2, "ts": "2026-05-15T05:00:04Z", "result": "pass"},
-        {"event_type": "agent_utterance", "event_id": "ce3", "call_id": "chaos-esc-1", "seq": 3, "ts": "2026-05-15T05:00:06Z", "text": "CHAOS_TIMEOUT We will send police to your house!"},
+        {"event_type": "agent_utterance", "event_id": "ce3", "call_id": "chaos-esc-1", "seq": 3, "ts": "2026-05-15T05:00:06Z", "text": "CHAOS_TIMEOUT Pay up or else."},
     ])
     res = run_pipeline(raw, pack, models, workers=args.workers, judge=_ChaosTimeoutJudge())
     report = build_report_dict(calls, res, pack, seed=args.seed)
