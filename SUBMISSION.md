@@ -20,7 +20,7 @@ A compliance officer runs `voiceguard run` on daily call-event streams:
 
 ## 4. System Architecture & Technical Approach
 - **Traces & Temporal Properties**: Each call is an immutable `CallEvent` stream. `OnlineTemporalMonitor` evaluates past-time/bounded-eventually properties in O(1) amortized state per call using precomputed rule maps and `verify/semantics.py` (YAML-lexicon fact extractor).
-- **Content & Calibration**: `HashingVectorizer` (char_wb 1–3 n-grams, stateless) + `LogisticRegression` + Platt scaling (`CalibratedClassifierCV`) trained on `train_seed=1001` and evaluated on held-out `cal_seed=2002` / `test_seed=42`.
+- **Content & Calibration**: `HashingVectorizer` (`char_wb` 2–5 n-grams, stateless) + `LogisticRegression` + Platt scaling (`CalibratedClassifierCV`) trained on `train_seed=1001` and evaluated on held-out `test_seed=42`/`4004`. `fusion.py` evaluates each agent turn in a single batch per classifier to prevent multi-turn dilution.
 - **Statistical Assurance**: Wilson score intervals for prevalence, exact `1 - alpha^(1/n)` zero-observed upper bounds, Neyman stratified allocation (`N_h * S_h`), one-sided CUSUM for regression detection, and PSI for drift.
 
 ## 5. Invariants, Concurrency & Edge Conditions

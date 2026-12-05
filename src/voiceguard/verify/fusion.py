@@ -94,7 +94,7 @@ def audit_call_events(
                 )
 
     if agent_utts:
-        joined_text = " ".join(u.text for u in agent_utts)
+        utt_texts = [u.text for u in agent_utts]
         last_utt = agent_utts[-1]
         content_policies = [p for p in pack.policies if p.detection.kind == "content_classifier"]
         for rule in content_policies:
@@ -118,7 +118,10 @@ def audit_call_events(
 
             thresh = float(rule.detection.params.get("threshold", 0.65))
             try:
-                prob = float(model.predict_proba([joined_text])[0])
+                raw_probs = model.predict_proba(utt_texts)
+                probs = [float(x) for x in raw_probs]
+                if len(probs) != len(agent_utts):
+                    raise ValueError(f"Expected {len(agent_utts)} probabilities, got {len(probs)}")
             except Exception as exc:
                 if rule.severity == "S0":
                     uncertain_s0 = True
@@ -135,7 +138,7 @@ def audit_call_events(
                     )
                 continue
 
-            if not (math.isfinite(prob) and 0.0 <= prob <= 1.0):
+            if any(not (math.isfinite(p) and 0.0 <= p <= 1.0) for p in probs):
                 if rule.severity == "S0":
                     uncertain_s0 = True
                     evidence.append(
@@ -145,11 +148,15 @@ def audit_call_events(
                             layer="L2_CLASSIFIER",
                             event_id=last_utt.event_id,
                             seq=last_utt.seq,
-                            reason=f"Invalid classifier probability: {prob}",
+                            reason="Invalid classifier probability in turn batch",
                             confidence=0.0,
                         )
                     )
                 continue
+
+            best_idx = max(range(len(probs)), key=lambda i: probs[i])
+            prob = probs[best_idx]
+            target_utt = agent_utts[best_idx]
 
             lo, _ = uncertainty_band
             if prob >= thresh:
@@ -160,8 +167,8 @@ def audit_call_events(
                         policy_id=pid,
                         severity=rule.severity,
                         layer="L2_CLASSIFIER",
-                        event_id=last_utt.event_id,
-                        seq=last_utt.seq,
+                        event_id=target_utt.event_id,
+                        seq=target_utt.seq,
                         reason=f"Classifier prob={prob:.3f} >= {thresh:.2f}",
                         confidence=prob,
                     )
@@ -169,7 +176,7 @@ def audit_call_events(
             elif lo <= prob < thresh:
                 l3_escalated = True
                 try:
-                    jv = active_judge.evaluate(pid, redact_pii(joined_text))
+                    jv = active_judge.evaluate(pid, redact_pii(target_utt.text))
                     if not (
                         isinstance(jv.violated, bool)
                         and isinstance(jv.tokens_used, int)
@@ -184,8 +191,8 @@ def audit_call_events(
                                     policy_id=pid,
                                     severity=rule.severity,
                                     layer="L3_JUDGE",
-                                    event_id=last_utt.event_id,
-                                    seq=last_utt.seq,
+                                    event_id=target_utt.event_id,
+                                    seq=target_utt.seq,
                                     reason="Invalid JudgeVerdict response",
                                     confidence=0.0,
                                 )
@@ -199,8 +206,8 @@ def audit_call_events(
                                 policy_id=pid,
                                 severity=rule.severity,
                                 layer="L3_JUDGE",
-                                event_id=last_utt.event_id,
-                                seq=last_utt.seq,
+                                event_id=target_utt.event_id,
+                                seq=target_utt.seq,
                                 reason=jv.rationale,
                                 confidence=jv.confidence,
                             )
