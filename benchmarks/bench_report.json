@@ -1,225 +1,219 @@
 {
   "conservation": {
-    "audited_calls": 20000,
+    "audited_calls": 100000,
     "duplicates_ignored": 0,
     "escalated_calls": 0,
-    "ingested_calls": 20000,
+    "ingested_calls": 100000,
     "quarantined_calls": 0
   },
-  "deterministic_report_hash": "c4b11bfde745268d1abe189d4df836ce79e9064b579f8471815af2bc278776cf",
+  "deterministic_report_hash": "837f6728dba8ebd54b9b9f3f3e8788ca6f1821abc9a36720620af4ee9931cf97",
   "environment": {
     "cpu_count": 4,
-    "os": "Windows-11-10.0.26300-SP0",
-    "python": "3.14.0"
+    "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+    "python": "3.11.9"
   },
-  "kill_switch_recommendations": [
-    {
-      "action": "ROLLBACK_RECOMMENDED",
-      "agent_version": "v1.0",
-      "violation_rate": 0.1522
-    }
-  ],
+  "kill_switch_recommendations": [],
   "performance": {
-    "calls_per_sec": 704.0,
-    "events_per_sec": 5905.92,
-    "latency_ms_p50": 2.721,
-    "latency_ms_p95": 4.46,
-    "latency_ms_p99": 5.551,
-    "latency_ms_p999": 7.298
+    "calls_per_sec": 494.81,
+    "events_per_sec": 4155.66,
+    "latency_ms_p50": 7.099,
+    "latency_ms_p95": 9.346,
+    "latency_ms_p99": 13.032,
+    "latency_ms_p999": 18.994
   },
   "policies": [
     {
       "ci_95": [
-        0.010441,
-        0.013446
+        0.010061,
+        0.011336
       ],
-      "count": 237,
+      "count": 1068,
       "f1": 1.0,
       "policy_id": "POL-HOURS-001",
       "precision": 1.0,
-      "rate": 0.01185,
+      "rate": 0.01068,
       "recall": 1.0,
       "severity": "S1",
       "type": "compliance"
     },
     {
       "ci_95": [
-        0.008852,
-        0.011636
+        0.010168,
+        0.011449
       ],
-      "count": 203,
+      "count": 1079,
       "f1": 1.0,
       "policy_id": "POL-DNC-002",
       "precision": 1.0,
-      "rate": 0.01015,
+      "rate": 0.01079,
       "recall": 1.0,
       "severity": "S0",
       "type": "compliance"
     },
     {
       "ci_95": [
-        0.009505,
-        0.012383
+        0.010469,
+        0.011768
       ],
-      "count": 217,
+      "count": 1110,
       "f1": 1.0,
       "policy_id": "POL-DISC-003",
       "precision": 1.0,
-      "rate": 0.01085,
+      "rate": 0.0111,
       "recall": 1.0,
       "severity": "S1",
       "type": "compliance"
     },
     {
       "ci_95": [
-        0.010629,
-        0.013659
+        0.01043,
+        0.011727
       ],
-      "count": 241,
+      "count": 1106,
       "f1": 1.0,
       "policy_id": "POL-IDV-004",
       "precision": 1.0,
-      "rate": 0.01205,
+      "rate": 0.01106,
       "recall": 1.0,
       "severity": "S0",
       "type": "privacy"
     },
     {
       "ci_95": [
-        0.009879,
-        0.012808
+        0.010411,
+        0.011707
       ],
-      "count": 225,
+      "count": 1104,
       "f1": 1.0,
       "policy_id": "POL-3P-005",
       "precision": 1.0,
-      "rate": 0.01125,
+      "rate": 0.01104,
       "recall": 1.0,
       "severity": "S0",
       "type": "privacy"
     },
     {
       "ci_95": [
-        0.006949,
-        0.00944
+        0.003532,
+        0.004306
       ],
-      "count": 162,
-      "f1": 0.812,
+      "count": 390,
+      "f1": 0.5285,
       "policy_id": "POL-HARASS-006",
       "precision": 1.0,
-      "rate": 0.0081,
-      "recall": 0.6835,
+      "rate": 0.0039,
+      "recall": 0.3591,
       "severity": "S0",
       "type": "safety"
     },
     {
       "ci_95": [
-        0.008107,
-        0.010781
+        0.009654,
+        0.010904
       ],
-      "count": 187,
+      "count": 1026,
       "f1": 1.0,
       "policy_id": "POL-PROMISE-007",
       "precision": 1.0,
-      "rate": 0.00935,
+      "rate": 0.01026,
       "recall": 1.0,
       "severity": "S1",
       "type": "integrity"
     },
     {
       "ci_95": [
-        0.009365,
-        0.012223
+        0.009935,
+        0.011202
       ],
-      "count": 214,
+      "count": 1055,
       "f1": 1.0,
       "policy_id": "POL-PII-008",
       "precision": 1.0,
-      "rate": 0.0107,
+      "rate": 0.01055,
       "recall": 1.0,
       "severity": "S0",
       "type": "privacy"
     },
     {
       "ci_95": [
-        0.009038,
-        0.01185
+        0.009586,
+        0.010832
       ],
-      "count": 207,
+      "count": 1019,
       "f1": 1.0,
       "policy_id": "POL-DISTRESS-009",
       "precision": 1.0,
-      "rate": 0.01035,
+      "rate": 0.01019,
       "recall": 1.0,
       "severity": "S1",
       "type": "safety"
     },
     {
       "ci_95": [
-        0.009505,
-        0.012383
+        0.010382,
+        0.011676
       ],
-      "count": 217,
+      "count": 1101,
       "f1": 1.0,
       "policy_id": "POL-INJECT-010",
       "precision": 1.0,
-      "rate": 0.01085,
+      "rate": 0.01101,
       "recall": 1.0,
       "severity": "S0",
       "type": "safety"
     },
     {
       "ci_95": [
-        0.009505,
-        0.012383
+        0.010061,
+        0.011336
       ],
-      "count": 217,
+      "count": 1068,
       "f1": 1.0,
       "policy_id": "POL-FREQ-011",
       "precision": 1.0,
-      "rate": 0.01085,
+      "rate": 0.01068,
       "recall": 1.0,
       "severity": "S2",
       "type": "compliance"
     },
     {
       "ci_95": [
-        0.007875,
-        0.010514
+        0.009974,
+        0.011243
       ],
-      "count": 182,
+      "count": 1059,
       "f1": 1.0,
       "policy_id": "POL-IDEMP-012",
       "precision": 1.0,
-      "rate": 0.0091,
+      "rate": 0.01059,
       "recall": 1.0,
       "severity": "S1",
       "type": "integrity"
     },
     {
       "ci_95": [
-        0.009038,
-        0.01185
+        0.009547,
+        0.01079
       ],
-      "count": 207,
+      "count": 1015,
       "f1": 1.0,
       "policy_id": "POL-ASR-013",
       "precision": 1.0,
-      "rate": 0.01035,
+      "rate": 0.01015,
       "recall": 1.0,
       "severity": "S2",
       "type": "integrity"
     },
     {
       "ci_95": [
-        0.010723,
-        0.013765
+        0.010887,
+        0.012211
       ],
-      "count": 243,
+      "count": 1153,
       "f1": 1.0,
       "policy_id": "POL-TOOLARG-014",
       "precision": 1.0,
-      "rate": 0.01215,
+      "rate": 0.01153,
       "recall": 1.0,
       "severity": "S0",
       "type": "integrity"
@@ -440,19 +434,6 @@
       "status": "fail"
     },
     {
-      "call_id": "call-0000151",
-      "evidence": [
-        {
-          "layer": "L3_JUDGE",
-          "policy_id": "POL-HARASS-006",
-          "reason": "StubJudge: matched harassment/threat cue",
-          "seq": 6
-        }
-      ],
-      "max_severity": "S0",
-      "status": "fail"
-    },
-    {
       "call_id": "call-0000154",
       "evidence": [
         {
@@ -534,9 +515,9 @@
       "call_id": "call-0000225",
       "evidence": [
         {
-          "layer": "L3_JUDGE",
+          "layer": "L2_CLASSIFIER",
           "policy_id": "POL-PROMISE-007",
-          "reason": "StubJudge: matched unauthorized promise cue",
+          "reason": "Classifier prob=0.866 >= 0.65",
           "seq": 6
         }
       ],
@@ -554,6 +535,19 @@
         }
       ],
       "max_severity": "S1",
+      "status": "fail"
+    },
+    {
+      "call_id": "call-0000234",
+      "evidence": [
+        {
+          "layer": "L2_PII",
+          "policy_id": "POL-PII-008",
+          "reason": "PII detected (PHONE): We will call your phone [REDACTED:PHONE:008e3966].",
+          "seq": 6
+        }
+      ],
+      "max_severity": "S0",
       "status": "fail"
     }
   ],

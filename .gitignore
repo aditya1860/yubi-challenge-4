@@ -12,3 +12,4 @@ out/
 .venv/
 venv/
 benchmarks/raw_*
+.venv311/
