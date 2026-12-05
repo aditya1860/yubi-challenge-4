@@ -29,8 +29,8 @@ set PYTHONPATH=src && python -m voiceguard.cli run --calls 5000 --seed 42 --out 
 PYTHONPATH=src python -m voiceguard.cli audit --input examples/sample_calls.jsonl --out out/ext
 ```
 
-**Expected output** (`5,003` calls: `audited=5000, quarantined=2, escalated=1`, `12.87s`, `388.7 calls/s`, `p99 = 5.371 ms`, deterministic hash `e34d6784067d1320`):
-- `out/run/report.json` (deterministic SHA-256 hash `e34d6784067d1320...`)
+**Expected output** (Docker / Python 3.11.9: `5,003` calls: `audited=5000, quarantined=2, escalated=1`, `4.84s`, `1033.2 calls/s`, deterministic hash `9c0633b8dcdf2d1c`):
+- `out/run/report.json` (deterministic SHA-256 hash `9c0633b8dcdf2d1c...`)
 - `out/run/dashboard.html` (self-contained offline HTML dashboard)
 
 ## Docker Targets
