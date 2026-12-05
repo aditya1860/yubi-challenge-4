@@ -33,7 +33,13 @@ PYTHONPATH=src python -m voiceguard.cli audit --input examples/sample_calls.json
 - `out/run/report.json` (deterministic SHA-256 hash `e34d6784067d1320...`)
 - `out/run/dashboard.html` (self-contained offline HTML dashboard)
 
-## Tests & Benchmarks
+## Docker Targets
+```bash
+docker build -t voiceguard-final .                 # runtime target (requirements.lock only)
+docker run --rm --network none voiceguard-final
+docker build --target test -t voiceguard-test .    # test target (includes dev deps)
+docker run --rm --network none voiceguard-test
+```
 
 ```bash
 make test    # python -m pytest -q

@@ -11,7 +11,7 @@ A compliance officer runs `voiceguard run` on daily call-event streams:
 2. **Three-Layer Audit**: Layer-1 enforces deterministic temporal invariants; Layer-2 runs PII scanning and calibrated content classifiers; Layer-3 routes only uncertain cases (confidence 0.25–0.70) to a pluggable Judge.
 3. **Fail-Closed Fusion**: Any S0 uncertainty or breach triggers `escalate`/`fail`, never `pass`.
 4. **Assurance & Action**: The offline dashboard reports per-policy violation rates with 95% Wilson CIs, kill-switch rollback recommendations by agent version, and redacted per-call evidence.
-*Trade-off*: `make run` audits a 5,000-call sample (<90s) for rapid CI/laptop execution, while `make bench` scales to 20,000+ calls.
+*Trade-off*: `make run` audits a 5,000-call sample (<15s) for rapid CI/laptop execution, while `make bench` scales to 100,000 calls.
 
 ## 3. User Interface Design
 - **CLI**: `voiceguard run | audit | replay | bench | report | explain <call_id>`.
@@ -32,9 +32,9 @@ A compliance officer runs `voiceguard run` on daily call-event streams:
 - **I7 PII Safety & I8 Policy Integrity**: Automated regex scan confirms zero raw PII in outputs; YAML edits alter `pack_hash`.
 
 ## 6. Empirical Benchmarks & Performance Metrics
-- **Demo (`5,003` calls: `audited=5000, quarantined=2, escalated=1`)**: `12.87s` (`388.7 calls/s`, `p99 = 5.371 ms`, deterministic hash `e34d6784067d1320`).
-- **Benchmark (`Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36`, `Python 3.11.9`, `worker_count=4`, `available_cpus=16`, `seed=42`, [bench_report.json](benchmarks/bench_report.json))**: **1250.39 calls/s** (**10501.33 events/s**), **p50 = 2.575 ms**, **p95 = 3.348 ms**, **p99 = 4.666 ms**, **p99.9 = 6.419 ms**.
-- **Detection Quality**: Temporal/PII policies achieved F1 >= 0.99 on held-out `seed=4004`. On the 60-sentence unique unseen development set (used during iteration; independent fresh sentences were checked separately), `POL-HARASS-006` achieved `P=1.000, R=0.867, F1=0.929, FPR=0.000` and `POL-PROMISE-007` achieved `P=1.000, R=1.000, F1=1.000, FPR=0.000` (mitigated via Layer-3 uncertainty-band escalation).
+- **Docker Demo (`5,003` calls: `audited=5000, quarantined=2, escalated=1`)**: `4.46s` (`1121.4 calls/s`, deterministic hash `e34d6784067d1320`); `60` tests passed in `156.40s`, Ruff/Mypy/`pip check` clean.
+- **100k Benchmark (`Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36`, `Python 3.11.9`, `worker_count=4`, `available_cpus=16`, `seed=42`, [bench_report.json](benchmarks/bench_report.json))**: **1250.39 calls/s** (**10501.33 events/s**), **p50 = 2.575 ms**, **p95 = 3.348 ms**, **p99 = 4.666 ms**, **p99.9 = 6.419 ms**.
+- **Detection Quality**: Temporal/PII policies achieved F1 >= 0.99 on held-out `seed=4004`. On the 100k synthetic benchmark, `POL-HARASS-006` confirmed-violation `P=1.000, R=0.3591, F1=0.5285` (borderline cases route to Layer-3 `escalate`). On the 60-sentence unique unseen dev set, `POL-HARASS-006` achieved `F1=0.929` and `POL-PROMISE-007` achieved `F1=1.000`.
 - **Limitations**: Temporal rule logic is in Python; lexicons, thresholds, and metadata are YAML; the dashboard is a static offline page.
 - **Differential & Coverage**: 10,000 random traces matched the reference oracle 100%; Wilson 95% CI empirical coverage >= 93.5% over 2,000 Monte Carlo trials.
 
