@@ -139,9 +139,13 @@ def run_pipeline(
         return out
 
     latencies_ms: list[float] = []
+    batch_verdicts: dict[str, CallVerdict] = {}
+    dups_before = active_sink.duplicates_ignored
+
     if workers <= 1:
         for v, sh, dt_ms in _process_shard(shards[0]):
             active_sink.write(v, sh)
+            batch_verdicts[v.call_id] = v
             latencies_ms.append(dt_ms)
     else:
         with ProcessPoolExecutor(
@@ -152,20 +156,21 @@ def run_pipeline(
             for shard_res in pool.map(_process_shard_mp, shards):
                 for v, sh, dt_ms in shard_res:
                     active_sink.write(v, sh)
+                    batch_verdicts[v.call_id] = v
                     latencies_ms.append(dt_ms)
 
     elapsed = max(time.perf_counter() - t0, 1e-9)
     lat_arr = np.array(latencies_ms, dtype=np.float64) if latencies_ms else np.array([0.0])
 
-    escalated = sum(1 for v in active_sink.verdicts.values() if v.status == "escalate")
-    audited = len(active_sink.verdicts) - escalated
+    escalated = sum(1 for v in batch_verdicts.values() if v.status == "escalate")
+    audited = len(batch_verdicts) - escalated
 
     return PipelineResult(
         ingested_calls=ingested_calls,
         audited_calls=audited,
         quarantined_calls=len(quarantined_call_ids),
         escalated_calls=escalated,
-        duplicates_ignored=active_sink.duplicates_ignored,
+        duplicates_ignored=active_sink.duplicates_ignored - dups_before,
         elapsed_sec=elapsed,
         calls_per_sec=ingested_calls / elapsed,
         events_per_sec=total_events / elapsed,
