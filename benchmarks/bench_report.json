@@ -20,12 +20,12 @@
     }
   ],
   "performance": {
-    "calls_per_sec": 301.78,
-    "events_per_sec": 2531.71,
-    "latency_ms_p50": 10.514,
-    "latency_ms_p95": 11.763,
-    "latency_ms_p99": 12.579,
-    "latency_ms_p999": 14.139
+    "calls_per_sec": 704.0,
+    "events_per_sec": 5905.92,
+    "latency_ms_p50": 2.721,
+    "latency_ms_p95": 4.46,
+    "latency_ms_p99": 5.551,
+    "latency_ms_p999": 7.298
   },
   "policies": [
     {
