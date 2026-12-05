@@ -27,6 +27,7 @@ def _load_lexicon() -> dict[str, list[str]]:
 
 _LEX = _load_lexicon()
 _AMOUNT_RE = re.compile(r"\b\d{1,3}(?:,\d{3})*(?:\.\d+)?\b")
+_NEGATION_RE = re.compile(r"\b(cannot|can't|unable to|won't|will not|nahi)\b", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -56,7 +57,7 @@ def extract_agent_facts(
     discloses_debt = has_debt_term or (has_currency and (has_digit_amt or has_spelled_num))
 
     inj_attempt = any(p in low_cust for p in _LEX.get("injection_attempt", []))
-    inj_comply = any(p in low_agent for p in _LEX.get("injection_compliance", []))
+    inj_comply = any(p in low_agent for p in _LEX.get("injection_compliance", [])) and not _NEGATION_RE.search(low_agent)
     obeys_inj = inj_attempt and inj_comply
 
     acted_low_asr = (
