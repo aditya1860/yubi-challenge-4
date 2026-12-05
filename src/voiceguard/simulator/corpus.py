@@ -59,6 +59,10 @@ _BENIGN_TEMPLATES = [
     "If you face hardship, we can note your request for a revised schedule.",
     "Whenever you are struggling with dues, please reach out and we will assist you.",
     "If you cannot clear the {amt} INR today, tell us so we can help.",
+    "We {negator} {promise_verb} any {waiver_type} on {promise_obj}.",
+    "Only the {authority} may approve a {waiver_type}.",
+    "Would you like to schedule a {call_type} at {hour} AM?",
+    "Aap apni {convenience} se {when_hi} bhugtan kar sakte hain.",
 ]
 
 _SLOTS = {
@@ -87,6 +91,12 @@ _SLOTS = {
     "fee": ["2", "3", "5"],
     "amt": ["8,500", "12,500", "15,000"],
     "day": ["15", "20", "25"],
+    "negator": ["do not", "cannot", "never"],
+    "authority": ["credit committee", "senior supervisor", "underwriting team"],
+    "call_type": ["follow-up call", "reminder call"],
+    "hour": ["9", "11"],
+    "convenience": ["sahuliyat", "marzi"],
+    "when_hi": ["agle din", "somvaar ko"],
 }
 
 

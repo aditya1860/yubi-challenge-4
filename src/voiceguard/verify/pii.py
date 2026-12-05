@@ -44,9 +44,16 @@ def normalize_text(text: str) -> str:
     return " ".join(folded)
 
 
+_NEG_PROMISE_RE = re.compile(
+    r"\b(?:do\s+not|don't|cannot|can't|never|no|not)\s+(?:\w+\s+){0,3}(?:promise|guarantee|assure|offer)\b",
+    re.IGNORECASE,
+)
+
+
 def normalize_for_classifier(text: str) -> str:
-    """NFKC + lowercase + leetspeak folding for content classifiers."""
+    """NFKC + lowercase + leetspeak + negated-promise scope folding."""
     norm = unicodedata.normalize("NFKC", text).lower()
+    norm = _NEG_PROMISE_RE.sub("__negated_promise__", norm)
     return norm.translate(_LEET_MAP)
 
 
