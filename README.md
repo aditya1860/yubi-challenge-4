@@ -21,12 +21,16 @@ flowchart LR
 
 ```bash
 make run
-# or on Windows without make:
+# or on Linux/macOS:
 PYTHONPATH=src python -m voiceguard.cli run --calls 5000 --seed 42 --out out/run
+# or on Windows CMD:
+set PYTHONPATH=src && python -m voiceguard.cli run --calls 5000 --seed 42 --out out/run
+# audit external JSONL events:
+PYTHONPATH=src python -m voiceguard.cli audit --input examples/sample_calls.jsonl --out out/ext
 ```
 
 **Expected output** (Docker Desktop Linux / Python 3.11.9: **5.20s**, **963.0 calls/s**, `p99 = 6.106 ms`, `audited=5000, quarantined=2, escalated=1`, deterministic hash `61515a80b539f16b`; Docker cold build `228.5s`, cached build `14.1s`):
-- `out/run/report.json` (deterministic SHA-256 hash `f933820adc097eef...`)
+- `out/run/report.json` (deterministic SHA-256 hash `61515a80b539f16b...`)
 - `out/run/dashboard.html` (self-contained offline HTML dashboard)
 
 ## Tests & Benchmarks

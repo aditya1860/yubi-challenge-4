@@ -27,3 +27,15 @@ This file records genuine bugs/flaws produced by AI during development, how they
 - **How detected**: Independent audit caught the verbatim overlap and non-unique test set.
 - **Root cause**: Adding regression phrases directly into training templates instead of keeping held-out unseen evaluation strictly disjoint.
 - **Fix**: Removed all verbatim test sentences from `corpus.py`, rewrote `test_task12_unseen_60.py` with 60 unique sentences, and added an automated trigram-Jaccard (`< 0.80`) leakage gate.
+
+## Entry 6: Overlapping classifier/judge thresholds allowed S0 PASS
+- **What AI produced**: `fusion.py` checked `uncertainty_band` (`0.25–0.70`) before `prob >= threshold` (`0.65`), allowing `prob=0.68` to be overridden to `PASS` by the stub judge.
+- **How detected**: Independent audit (TASK 1).
+- **Root cause**: Overlapping decision regions and wrong branch precedence.
+- **Fix**: Enforced non-overlapping precedence (`prob >= threshold` -> violation; `lo <= prob < threshold` -> L3 judge, fail-closed `escalate` on unresolved S0).
+
+## Entry 7: Cumulative sink counters violated per-batch conservation
+- **What AI produced**: `runner.py` computed `audited_calls` and `escalated_calls` from `active_sink.verdicts` (cumulative) instead of the current batch.
+- **How detected**: Independent audit (TASK 2) reusing `IdempotentSink` across two batches.
+- **Root cause**: Mixing cumulative sink state with per-batch conservation metrics.
+- **Fix**: Tracked `batch_verdicts` per `run_pipeline` call for conservation counts while preserving `IdempotentSink` deduplication.
