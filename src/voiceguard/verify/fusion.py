@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Literal
 
@@ -95,16 +96,59 @@ def audit_call_events(
     if agent_utts:
         joined_text = " ".join(u.text for u in agent_utts)
         last_utt = agent_utts[-1]
-        for pid, model in models.items():
-            if pid not in policy_map:
+        content_policies = [p for p in pack.policies if p.detection.kind == "content_classifier"]
+        for rule in content_policies:
+            pid = rule.id
+            model = models.get(pid)
+            if model is None:
+                if rule.severity == "S0":
+                    uncertain_s0 = True
+                    evidence.append(
+                        EvidenceItem(
+                            policy_id=pid,
+                            severity=rule.severity,
+                            layer="L2_CLASSIFIER",
+                            event_id=last_utt.event_id,
+                            seq=last_utt.seq,
+                            reason=f"Missing required classifier for {pid}",
+                            confidence=0.0,
+                        )
+                    )
                 continue
-            rule = policy_map[pid]
+
             thresh = float(rule.detection.params.get("threshold", 0.65))
             try:
                 prob = float(model.predict_proba([joined_text])[0])
-            except Exception:
+            except Exception as exc:
                 if rule.severity == "S0":
                     uncertain_s0 = True
+                    evidence.append(
+                        EvidenceItem(
+                            policy_id=pid,
+                            severity=rule.severity,
+                            layer="L2_CLASSIFIER",
+                            event_id=last_utt.event_id,
+                            seq=last_utt.seq,
+                            reason=f"Classifier error: {exc}",
+                            confidence=0.0,
+                        )
+                    )
+                continue
+
+            if not (math.isfinite(prob) and 0.0 <= prob <= 1.0):
+                if rule.severity == "S0":
+                    uncertain_s0 = True
+                    evidence.append(
+                        EvidenceItem(
+                            policy_id=pid,
+                            severity=rule.severity,
+                            layer="L2_CLASSIFIER",
+                            event_id=last_utt.event_id,
+                            seq=last_utt.seq,
+                            reason=f"Invalid classifier probability: {prob}",
+                            confidence=0.0,
+                        )
+                    )
                 continue
 
             lo, _ = uncertainty_band
