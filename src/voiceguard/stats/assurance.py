@@ -25,7 +25,7 @@ def zero_observed_upper_bound(n: int, alpha: float = 0.05) -> float:
     """Exact upper bound 1 - alpha^(1/n) when 0 violations are observed in n samples."""
     if n <= 0:
         return 1.0
-    return 1.0 - (alpha ** (1.0 / n))
+    return float(1.0 - (alpha ** (1.0 / n)))
 
 
 def neyman_allocation(stratum_sizes: Sequence[int], stratum_stds: Sequence[float], total_budget: int) -> list[int]:

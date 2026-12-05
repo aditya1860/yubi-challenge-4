@@ -69,7 +69,7 @@ def build_report_dict(
         if rate > 0.15:
             kill_switch.append({"agent_version": ver, "violation_rate": round(rate, 4), "action": "ROLLBACK_RECOMMENDED"})
 
-    sample_evidence = []
+    sample_evidence: list[dict[str, Any]] = []
     for cid in sorted(res.verdicts.keys()):
         v = res.verdicts[cid]
         if v.evidence and len(sample_evidence) < 25:

@@ -49,7 +49,7 @@ def test_d4_mutation_self_check_kill_rate():
 
     # Mutant 1: dropped idempotency key in sink
     sink = IdempotentSink()
-    r1 = run_pipeline(raw, PACK, MODELS, workers=1, sink=sink)
+    _ = run_pipeline(raw, PACK, MODELS, workers=1, sink=sink)
     r2 = run_pipeline(raw, PACK, MODELS, workers=1, sink=sink)
     if r2.duplicates_ignored == len(calls):
         mutants_killed += 1  # killed by I1

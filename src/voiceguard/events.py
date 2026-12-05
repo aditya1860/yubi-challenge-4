@@ -18,7 +18,7 @@ class BaseEvent(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    schema_version: Literal["1.0"] = SCHEMA_VERSION
+    schema_version: Literal["1.0"] = "1.0"
     event_id: str = Field(..., min_length=1)
     call_id: str = Field(..., min_length=1)
     seq: int = Field(..., ge=0)
