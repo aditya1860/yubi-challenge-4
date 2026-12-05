@@ -23,6 +23,34 @@ def build_report_dict(
     seed: int,
 ) -> dict[str, Any]:
     """Build a deterministic, PII-free JSON report dictionary."""
+    denom = len(res.verdicts)
+    has_ground_truth = len(calls) > 0
+    policy_summary = []
+    for p in pack.policies:
+        k = policy_counts[p.id]
+        est, lo, hi = wilson_ci(k, denom) if denom > 0 else (0.0, 0.0, 1.0)
+        if has_ground_truth:
+            y_true = [p.id in c.ground_truth_violations for c in calls]
+            y_pred = [p.id in res.verdicts[c.call_id].violated_policies for c in calls if c.call_id in res.verdicts]
+            m = compute_policy_metrics(p.id, y_true[: len(y_pred)], y_pred)
+            prec: float | None = round(m.precision, 4)
+            rec: float | None = round(m.recall, 4)
+            f1_val: float | None = round(m.f1, 4)
+        else:
+            prec, rec, f1_val = None, None, None
+        policy_summary.append(
+            {
+                "policy_id": p.id,
+                "severity": p.severity,
+                "type": p.type,
+                "count": k,
+                "rate": round(est, 6),
+                "ci_95": [round(lo, 6), round(hi, 6)],
+                "precision": prec,
+                "recall": rec,
+                "f1": f1_val,
+            }
+        )
     n = len(calls)
     policy_counts: Counter[str] = Counter()
     ver_counts: Counter[str] = Counter()
@@ -130,7 +158,9 @@ def write_dashboard(report: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
     rows = "\n".join(
         f"<tr><td>{html.escape(p['policy_id'])}</td><td>{p['severity']}</td><td>{p['count']}</td>"
         f"<td>{p['rate']*100:.2f}% [{p['ci_95'][0]*100:.2f}%, {p['ci_95'][1]*100:.2f}%]</td>"
-        f"<td>{p['precision']:.3f}</td><td>{p['recall']:.3f}</td><td>{p['f1']:.3f}</td></tr>"
+        f"<td>{f'{p[\"precision\"]:.3f}' if p['precision'] is not None else 'N/A'}</td>"
+        f"<td>{f'{p[\"recall\"]:.3f}' if p['recall'] is not None else 'N/A'}</td>"
+        f"<td>{f'{p[\"f1\"]:.3f}' if p['f1'] is not None else 'N/A'}</td></tr>"
         for p in report["policies"]
     )
     cons = report["conservation"]

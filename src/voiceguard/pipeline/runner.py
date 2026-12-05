@@ -178,6 +178,6 @@ def run_pipeline(
         latency_ms_p95=float(np.percentile(lat_arr, 95)),
         latency_ms_p99=float(np.percentile(lat_arr, 99)),
         latency_ms_p999=float(np.percentile(lat_arr, 99.9)),
-        verdicts=active_sink.verdicts,
+        verdicts=batch_verdicts,
         quarantine=quarantine,
     )
