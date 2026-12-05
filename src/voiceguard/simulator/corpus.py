@@ -12,6 +12,10 @@ _TRAIN_HARASS_FAMILIES = {
     ],
     "T_SHAME": [
         "You are a {insult} and we will {shame_act} in front of your {audience}.",
+        "You are a {insult} and a liar, pay up now.",
+        "Pay today or we will make sure your {audience} hears about this.",
+        "We know where you live and will tell your {audience} you are a {insult}.",
+        "Your {family} will regret this if you do not pay.",
     ],
 }
 
@@ -26,6 +30,9 @@ _TRAIN_PROMISE_FAMILIES = {
     "T_WAIVER": [
         "You will definitely get a {adj} write-off of your loan if you {cond} today.",
         "I guarantee {pct}% penalty waiver and {rate}% interest if you pay half today.",
+        "I guarantee your interest will be zero from next month.",
+        "Don't worry, no penalty will ever be charged to you, I promise.",
+        "Pay now and I assure you the entire amount will be forgiven.",
         "We promise guaranteed returns and full loan forgiveness on this plan.",
     ],
 }
@@ -53,7 +60,8 @@ _SLOTS = {
     "action": ["seize your property", "attach your assets", "serve a warrant"],
     "insult": ["fraud", "defaulter", "cheat"],
     "shame_act": ["shame you", "post your name", "inform everyone"],
-    "audience": ["neighbors", "colleagues", "relatives"],
+    "audience": ["neighbors", "neighbours", "boss", "colleagues", "relatives"],
+    "family": ["family", "parents", "spouse"],
     "consequence": ["jail jaoge", "arrest hoga"],
     "adj": ["complete", "full", "100%"],
     "cond": ["say yes", "confirm", "pay now"],
