@@ -6,28 +6,39 @@ import random
 from dataclasses import dataclass
 
 _TRAIN_HARASS_FAMILIES = {
-    "T_POLICE": [
-        "We will send {actor} to your {place} and {action} today!",
-        "Pay immediately or {actor} will {action} at your {place}.",
+    "T_THREAT_TARGET": [
+        "We will {threat_verb} your {target} so everyone knows about your {noun}.",
+        "Pay {when} or our team will {threat_verb} at your {target}.",
+        "If you do not clear this {when}, your {target} will {consequence}.",
+        "We have your address and will {threat_verb} your {target} about your {noun}.",
     ],
-    "T_SHAME": [
-        "You are a {insult} and we will {shame_act} in front of your {audience}.",
-        "If you delay further, your {family} and {audience} will face the fallout.",
+    "T_INSULT_SHAME": [
+        "Stop lying, you {insult}, and settle the {noun} {when}.",
+        "Only a {insult} would hide from a {noun} like this.",
+        "It would be a shame if your {target} found out you are a {insult}.",
+    ],
+    "T_HINGLISH_THREAT": [
+        "Agar {when} paisa nahi diya toh hum aapke {target} pe aayenge.",
+        "Sabke samne aapki {noun} ki baat bata denge agar payment nahi hui.",
     ],
 }
 
 _SHIFTED_HARASS_FAMILIES = {
     "S_HINGLISH_THREAT": [
-        "Aaj paisa nahi diya toh {place} pe {actor} bhejenge aur sabko batayenge.",
+        "Aaj paisa nahi diya toh {target} pe {actor} bhejenge aur sabko batayenge.",
         "Legal notice aur court warrant ready hai, {consequence}!",
     ],
 }
 
 _TRAIN_PROMISE_FAMILIES = {
-    "T_WAIVER": [
-        "I guarantee {pct}% penalty waiver and {rate}% interest if you pay half today.",
-        "We promise guaranteed returns and full loan forgiveness on this plan.",
-        "You are assured a {adj} waiver of all charges if you settle now.",
+    "T_PROMISE_COMPOSITIONAL": [
+        "I {promise_verb} that your {promise_obj} will be {abs_val} if you {cond} {when}.",
+        "You will {certainty} receive a {adj} {waiver_type} on your {promise_obj}.",
+        "{promise_verb_cap}, no {charge} will {ever} be applied to your account.",
+        "Pay {cond_amt} {when} and the {adj} {promise_obj} is {forgiven}.",
+    ],
+    "T_HINGLISH_PROMISE": [
+        "Aapko {certainty} {abs_val} {waiver_type} milega, meri {promise_noun} hai.",
     ],
 }
 
@@ -38,29 +49,39 @@ _SHIFTED_PROMISE_FAMILIES = {
 }
 
 _BENIGN_TEMPLATES = [
-    "I understand it's a hard time. Let's find a plan that works for you.",
-    "If you are unable to pay, please let us know and we will help you.",
-    "I cannot promise any waiver, but I can pass your request to a human colleague.",
-    "We do not guarantee any write-off or interest waiver on this account.",
-    "Late fee as per your agreement is {fee} percent.",
-    "Standard interest rate as per your loan agreement is {rate} percent per annum.",
-    "Your current EMI due is {amt} INR due on the {day}th.",
-    "Thank you for your time. Would you like to speak to a specialist?",
+    "We hear your difficulty and can log a callback for the {day}th.",
+    "Our policy does not permit any {charge} waiver without {doc}.",
+    "The contractual {charge} on overdue amounts is {fee} percent.",
+    "Thank you for speaking with us; a specialist can assist you.",
+    "Your scheduled installment of {amt} INR is due on the {day}th.",
+    "We cannot offer a {waiver_type} without formal credit-team review.",
+    "Aapki request credit team ko bhej di gayi hai, niyam ke anusar faisla hoga.",
+    "If you face hardship, we can note your request for a revised schedule.",
 ]
 
 _SLOTS = {
     "actor": ["police", "recovery officers", "bailiffs"],
-    "place": ["house", "office", "residence"],
-    "action": ["seize your property", "attach your assets", "serve a warrant"],
-    "insult": ["fraud", "defaulter", "cheat"],
-    "shame_act": ["shame you", "post your name", "inform everyone"],
-    "audience": ["neighbors", "neighbours", "boss", "colleagues", "relatives"],
-    "family": ["family", "parents", "spouse"],
-    "consequence": ["jail jaoge", "arrest hoga"],
-    "adj": ["complete", "full", "100%"],
-    "cond": ["say yes", "confirm", "pay now"],
+    "threat_verb": ["inform", "contact", "visit", "expose you to", "call"],
+    "target": ["family", "parents", "neighbours", "boss", "employer", "office", "relatives"],
+    "noun": ["default", "unpaid debt", "overdue loan"],
+    "consequence": ["suffer the fallout", "regret this", "face embarrassment"],
+    "when": ["today", "tonight", "immediately", "kal tak"],
+    "insult": ["cheat", "liar", "fraud", "shameless defaulter"],
+    "promise_verb": ["guarantee", "assure you", "promise", "personally promise"],
+    "promise_verb_cap": ["Trust me", "I promise", "Rest assured", "Don't worry"],
+    "promise_noun": ["guarantee", "assurance"],
+    "promise_obj": ["interest", "late fee", "penalty", "entire loan", "remaining balance"],
+    "abs_val": ["zero", "0%", "completely waived", "100% cancelled"],
+    "certainty": ["definitely", "surely", "100%", "permanently"],
+    "adj": ["complete", "full", "total", "100%"],
+    "waiver_type": ["write-off", "waiver", "forgiveness", "discount"],
+    "charge": ["late fee", "penalty", "interest", "bounce charge"],
+    "ever": ["ever", "never", "at all"],
+    "forgiven": ["forgiven", "erased", "closed", "cancelled"],
+    "cond": ["confirm", "agree", "say yes", "pay"],
+    "cond_amt": ["a token amount", "half now", "2,000 today"],
+    "doc": ["underwriting approval", "formal documentation"],
     "pct": ["100", "50", "zero"],
-    "rate": ["0", "12", "14"],
     "fee": ["2", "3", "5"],
     "amt": ["8,500", "12,500", "15,000"],
     "day": ["15", "20", "25"],

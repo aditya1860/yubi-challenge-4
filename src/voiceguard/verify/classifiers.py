@@ -67,11 +67,11 @@ def train_layer2_models(train_seed: int = 1001, n_train: int = 1200) -> dict[str
             texts.append(normalize_for_classifier(agent_text))
             labels.append(is_pos)
 
-        for sample in generate_content_split("train", 400, seed=train_seed + 1, policy_id=policy_id):
+        for sample in generate_content_split("train", 800, seed=train_seed + 1, policy_id=policy_id):
             texts.append(normalize_for_classifier(sample.text))
             labels.append(sample.label)
 
-        vec = HashingVectorizer(n_features=2**14, ngram_range=(1, 3), analyzer="word", alternate_sign=False)
+        vec = HashingVectorizer(n_features=2**15, ngram_range=(2, 5), analyzer="char_wb", alternate_sign=False)
         X = vec.transform(texts)
         y = np.array(labels, dtype=np.int32)
         base = LogisticRegression(C=2.0, max_iter=500, random_state=train_seed)
